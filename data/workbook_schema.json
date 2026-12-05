@@ -559,7 +559,7 @@
               "additionalProperties": false,
               "description": "Visiting speaker who addresses the congregation",
               "required": [
-                "name",
+                "who",
                 "title",
                 "duration"
               ],
