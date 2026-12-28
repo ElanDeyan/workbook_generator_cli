@@ -1,6 +1,6 @@
 name: workbook_generator
 description: A dart workspace for building meeting workbooks
-version: 0.0.1
+version: 2.0.0
 repository: https://github.com/ElanDeyan/workbook_generator_cli
 
 environment:

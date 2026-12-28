@@ -1,627 +1,811 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "definitions": {
-    "studyPoint": {
-      "additionalProperties": false,
-      "properties": {
-        "point": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "publication_code": {
-          "enum": [
-            "th",
-            "lmd",
-            null
-          ],
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "point",
-        "publication_code"
-      ],
-      "type": "object"
-    },
-    "ministryAssignment": {
-      "additionalProperties": false,
-      "description": "A segment with title, duration, and multiple participants",
-      "properties": {
-        "title": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "duration": {
-          "pattern": "^\\d+:\\d+$",
-          "type": "string"
-        },
-        "who": {
-          "items": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "minItems": 1,
-          "type": "array"
-        },
-        "description": {
-          "description": "Optional description of the ministry part",
-          "type": [
-            "string",
-            "null"
-          ],
-          "default": null
-        },
-        "study_point": {
-          "description": "Optional study point and the publication it refers to",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/studyPoint"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "kind": {
-          "description": "Kind of ministry part",
-          "enum": [
-            "starting_a_conversation",
-            "following_up",
-            "what_would_you_say",
-            "making_disciples",
-            "explaining_your_beliefs",
-            "talk"
-          ],
-          "type": "string"
-        },
-        "is_talk": {
-          "default": false,
-          "description": "Whether this part is a talk",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "kind",
-        "is_talk",
-        "duration",
-        "title",
-        "description",
-        "who",
-        "study_point"
-      ],
-      "if": {
-        "properties": {
-          "is_talk": {
-            "const": true
-          }
-        },
-        "required": [
-          "is_talk"
-        ]
-      },
-      "then": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "talk",
-              "explaining_your_beliefs"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "type": "object"
-    },
-    "bibleReadingAssignment": {
-      "additionalProperties": false,
-      "description": "A segment with title, duration, and a single reader",
-      "properties": {
-        "title": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "duration": {
-          "pattern": "^\\d+:\\d+$",
-          "type": "string"
-        },
-        "reader": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "study_point": {
-          "description": "Optional study point and the publication it refers to",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/studyPoint"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "duration",
-        "title",
-        "reader",
-        "study_point"
-      ],
-      "type": "object"
-    },
-    "normalWeek": {
-      "additionalProperties": false,
-      "description": "A regular week with full meeting agenda",
-      "properties": {
-        "kind": {
-          "enum": [
-            "normal"
-          ],
-          "type": "string"
-        },
-        "week": {
-          "description": "Week date range (e.g., '25-31 de maio')",
-          "minLength": 1,
-          "type": "string"
-        },
-        "bible_reading": {
-          "description": "Bible reading reference (e.g., 'ISAÍAS 65-66')",
-          "minLength": 1,
-          "type": "string"
-        },
-        "chairman": {
-          "description": "Name of the chairman",
-          "minLength": 1,
-          "type": "string"
-        },
-        "songs": {
-          "description": "List of songs to be performed (must be exactly 3)",
-          "items": {
-            "description": "Song identifier (e.g., 'Cântico 24')",
-            "minLength": 1,
-            "type": "string"
-          },
-          "maxItems": 3,
-          "minItems": 3,
-          "type": "array"
-        },
-        "prayers": {
-          "description": "List of prayers to be performed (must be exactly 2)",
-          "items": {
-            "description": "Prayer identifier or description",
-            "minLength": 1,
-            "type": "string"
-          },
-          "maxItems": 2,
-          "minItems": 2,
-          "type": "array"
-        },
-        "initial_comments": {
-          "additionalProperties": false,
-          "description": "Initial comments section",
-          "properties": {
-            "title": {
-              "default": "Comentários Iniciais",
-              "minLength": 1,
-              "type": "string"
-            },
-            "duration": {
-              "description": "Duration of the segment (e.g., '1:00')",
-              "default": "1:00",
-              "pattern": "^\\d+:\\d+$",
-              "type": "string"
-            },
-            "who": {
-              "description": "Person responsible for initial comments",
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [
-            "title",
-            "duration",
-            "who"
-          ],
-          "type": "object"
-        },
-        "treasures": {
-          "additionalProperties": false,
-          "description": "Spiritual treasures section with multiple subsections",
-          "properties": {
-            "speech": {
-              "$ref": "#/definitions/segment",
-              "properties": {
-                "duration": {
-                  "default": "10:00"
-                }
-              }
-            },
-            "spiritual_gems": {
-              "$ref": "#/definitions/segment",
-              "unevaluatedProperties": false,
-              "properties": {
-                "duration": {
-                  "default": "10:00"
-                }
-              },
-              "type": "object"
-            },
-            "bible_reading": {
-              "$ref": "#/definitions/bibleReadingAssignment",
-              "unevaluatedProperties": false,
-              "properties": {
-                "duration": {
-                  "default": "4:00"
-                }
-              },
-              "type": "object"
-            }
-          },
-          "required": [
-            "speech",
-            "spiritual_gems",
-            "bible_reading"
-          ],
-          "type": "object"
-        },
-        "ministry": {
-          "description": "Ministry demonstrations and talks",
-          "items": {
-            "$ref": "#/definitions/ministryAssignment"
-          },
-          "minItems": 1,
-          "type": "array"
-        },
-        "christian_life": {
-          "additionalProperties": false,
-          "description": "Christian life section with discussion parts and congregation study",
-          "properties": {
-            "parts": {
-              "items": {
-                "$ref": "#/definitions/segment"
-              },
-              "minItems": 1,
-              "type": "array"
-            },
-            "congregation_study": {
-              "additionalProperties": false,
-              "description": "Congregation Bible study",
-              "properties": {
-                "title": {
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "duration": {
-                  "pattern": "^\\d+:\\d+$",
-                  "type": "string",
-                  "default": "30:00"
-                },
-                "conductor": {
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "reader": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "title",
-                "duration",
-                "conductor",
-                "reader"
-              ],
-              "type": "object"
-            }
-          },
-          "required": [
-            "parts",
-            "congregation_study"
-          ],
-          "type": "object"
-        },
-        "final_comments": {
-          "$ref": "#/definitions/segment",
-          "unevaluatedProperties": false,
-          "description": "Final comments section",
-          "properties": {
-            "title": {
-              "default": "Comentários finais"
-            },
-            "duration": {
-              "default": "3:00"
-            }
-          }
-        },
-        "link": {
-          "description": "Optional link to the meeting agenda document",
-          "format": "uri",
-          "type": "string"
-        }
-      },
-      "required": [
-        "kind",
-        "week",
-        "bible_reading",
-        "chairman",
-        "songs",
-        "prayers",
-        "initial_comments",
-        "treasures",
-        "ministry",
-        "christian_life",
-        "final_comments",
-        "link"
-      ],
-      "title": "Normal Meeting Week",
-      "type": "object"
-    },
-    "segment": {
-      "additionalProperties": false,
-      "description": "A segment with speaker, title, and duration",
-      "properties": {
-        "title": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "duration": {
-          "pattern": "^\\d+:\\d+$",
-          "type": "string"
-        },
-        "who": {
-          "minLength": 1,
-          "type": "string"
-        }
-      },
-      "required": [
-        "title",
-        "duration",
-        "who"
-      ],
-      "type": "object"
-    },
-    "specialEventWeek": {
-      "additionalProperties": false,
-      "description": "A week with no regular meeting (e.g., convention, assembly, special event)",
-      "properties": {
-        "kind": {
-          "enum": [
-            "specialEvent"
-          ],
-          "type": "string"
-        },
-        "week": {
-          "description": "Week date range",
-          "minLength": 1,
-          "type": "string"
-        },
-        "bible_reading": {
-          "description": "Bible reading reference",
-          "minLength": 1,
-          "type": "string"
-        },
-        "no_meeting": {
-          "description": "Flag indicating this is a special event week with no meeting",
-          "enum": [
-            true
-          ],
-          "type": "boolean"
-        },
-        "reason": {
-          "description": "Reason for no meeting (e.g., 'Convenção de Circuito', 'Assembleia Regional')",
-          "minLength": 1,
-          "type": "string"
-        },
-        "link": {
-          "description": "Optional link to the meeting agenda document",
-          "format": "uri",
-          "type": "string"
-        }
-      },
-      "required": [
-        "kind",
-        "week",
-        "bible_reading",
-        "no_meeting",
-        "reason",
-        "link"
-      ],
-      "title": "Special Event Week",
-      "type": "object"
-    },
-    "visitWeek": {
-      "additionalProperties": false,
-      "description": "A week when an important visitor replaces the congregation study with their speech",
-      "properties": {
-        "kind": {
-          "enum": [
-            "visit"
-          ],
-          "type": "string"
-        },
-        "week": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "bible_reading": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "chairman": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "songs": {
-          "items": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "maxItems": 3,
-          "minItems": 3,
-          "type": "array"
-        },
-        "prayers": {
-          "items": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "maxItems": 2,
-          "minItems": 2,
-          "type": "array"
-        },
-        "initial_comments": {
-          "additionalProperties": false,
-          "properties": {
-            "title": {
-              "default": "Comentários Iniciais",
-              "minLength": 1,
-              "type": "string"
-            },
-            "duration": {
-              "default": "1:00",
-              "pattern": "^\\d+:\\d+$",
-              "type": "string"
-            },
-            "who": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "required": [
-            "title",
-            "duration",
-            "who"
-          ],
-          "type": "object"
-        },
-        "treasures": {
-          "additionalProperties": false,
-          "properties": {
-            "speech": {
-              "$ref": "#/definitions/segment",
-              "properties": {
-                "duration": {
-                  "default": "10:00"
-                }
-              }
-            },
-            "spiritual_gems": {
-              "$ref": "#/definitions/segment",
-              "unevaluatedProperties": false,
-              "properties": {
-                "duration": {
-                  "default": "10:00"
-                }
-              },
-              "type": "object"
-            },
-            "bible_reading": {
-              "$ref": "#/definitions/bibleReadingAssignment",
-              "unevaluatedProperties": false,
-              "properties": {
-                "duration": {
-                  "default": "4:00"
-                }
-              },
-              "type": "object"
-            }
-          },
-          "required": [
-            "speech",
-            "spiritual_gems",
-            "bible_reading"
-          ],
-          "type": "object"
-        },
-        "ministry": {
-          "items": {
-            "$ref": "#/definitions/ministryAssignment"
-          },
-          "minItems": 1,
-          "type": "array"
-        },
-        "christian_life": {
-          "additionalProperties": false,
-          "properties": {
-            "parts": {
-              "items": {
-                "$ref": "#/definitions/segment"
-              },
-              "minItems": 1,
-              "type": "array"
-            },
-            "overseer_speech": {
-              "$ref": "#/definitions/segment",
-              "additionalProperties": false,
-              "description": "Visiting speaker who addresses the congregation",
-              "required": [
-                "who",
-                "title",
-                "duration"
-              ],
-              "type": "object"
-            }
-          },
-          "required": [
-            "parts",
-            "overseer_speech"
-          ],
-          "type": "object"
-        },
-        "final_comments": {
-          "$ref": "#/definitions/segment",
-          "unevaluatedProperties": false,
-          "properties": {
-            "title": {
-              "default": "Comentários finais"
-            },
-            "duration": {
-              "default": "3:00"
-            }
-          }
-        },
-        "link": {
-          "description": "Optional link to the meeting agenda document",
-          "format": "uri",
-          "type": "string"
-        }
-      },
-      "required": [
-        "kind",
-        "week",
-        "bible_reading",
-        "chairman",
-        "songs",
-        "prayers",
-        "initial_comments",
-        "treasures",
-        "ministry",
-        "christian_life",
-        "final_comments",
-        "link"
-      ],
-      "title": "Visit Week",
-      "type": "object"
-    }
-  },
-  "description": "Collection of week documents for workbook generation. Each document can be a normal week, special event, or visit week.",
+  "$id": "https://raw.githubusercontent.com/ElanDeyan/workbook_generator_cli/main/data/workbook_schema.v2.json",
+  "title": "Meeting Workbook Schema (proposal v2)",
+  "description": "Proposal for a meeting workbook collection. The Monday date is the source of truth for each week. Student counsel lessons are explicitly represented as an object or null; null means no separate lesson is specified, not that S-38 paragraph 19 feedback is omitted.",
+  "type": "array",
   "items": {
     "oneOf": [
       {
-        "$ref": "#/definitions/normalWeek"
+        "$ref": "#/$defs/regularWeek"
       },
       {
-        "$ref": "#/definitions/specialEventWeek"
+        "$ref": "#/$defs/circuitOverseerVisitWeek"
       },
       {
-        "$ref": "#/definitions/visitWeek"
+        "$ref": "#/$defs/noMeetingWeek"
       }
     ]
   },
-  "title": "Workbook Collection",
-  "type": "array"
+  "$defs": {
+    "personName": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "description": "A person's display name. Do not include contact details here."
+    },
+    "duration": {
+      "type": "string",
+      "pattern": "^[0-9]+:[0-5][0-9]$",
+      "description": "Duration in minutes:seconds, for example 3:00 or 10:00."
+    },
+    "weekOf": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Monday of the meeting week, in ISO-8601 format. The displayed date range can be derived from this value."
+    },
+    "workbookUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "Optional link to the corresponding official workbook or weekly program."
+    },
+    "sourceMaterial": {
+      "type": "object",
+      "description": "Optional material being discussed or demonstrated. This is distinct from the student's counsel lesson.",
+      "properties": {
+        "publication_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Publication identifier, for example lmd, th, ijwbq, mrt or another identifier appearing in the workbook. Kept open to accommodate new publications."
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Chapter, lesson, appendix, article number or other reference as printed in the workbook."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "publication_code",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "videoReference": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "description": "Optional video identified in the weekly program."
+    },
+    "songs": {
+      "type": "object",
+      "properties": {
+        "opening": {
+          "type": "string",
+          "minLength": 1
+        },
+        "middle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "closing": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "opening",
+        "middle",
+        "closing"
+      ],
+      "additionalProperties": false,
+      "description": "The opening, middle and closing songs in program order."
+    },
+    "prayers": {
+      "type": "object",
+      "properties": {
+        "opening": {
+          "$ref": "#/$defs/personName"
+        },
+        "closing": {
+          "$ref": "#/$defs/personName"
+        }
+      },
+      "required": [
+        "opening",
+        "closing"
+      ],
+      "additionalProperties": false
+    },
+    "treasures": {
+      "type": "object",
+      "properties": {
+        "spiritual_gems": {
+          "type": "object",
+          "properties": {
+            "duration": {
+              "const": "10:00"
+            },
+            "presenter": {
+              "$ref": "#/$defs/personName"
+            }
+          },
+          "required": [
+            "duration",
+            "presenter"
+          ],
+          "additionalProperties": false,
+          "description": "Question-and-answer discussion; no introduction or conclusion. The appointed brother asks the two questions."
+        },
+        "bible_reading": {
+          "type": "object",
+          "properties": {
+            "duration": {
+              "const": "4:00"
+            },
+            "student": {
+              "$ref": "#/$defs/personName"
+            }
+          },
+          "required": [
+            "duration",
+            "student"
+          ],
+          "additionalProperties": false,
+          "description": "Student Bible reading. S-38 describes this assignment as being given to a male student."
+        },
+        "speech": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "duration": {
+              "const": "10:00"
+            },
+            "speaker": {
+              "$ref": "#/$defs/personName"
+            },
+            "source_material": {
+              "$ref": "#/$defs/sourceMaterial"
+            },
+            "book_introduction_video": {
+              "$ref": "#/$defs/videoReference"
+            }
+          },
+          "required": [
+            "title",
+            "duration",
+            "speaker"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "speech",
+        "spiritual_gems",
+        "bible_reading"
+      ],
+      "additionalProperties": false
+    },
+    "demonstrationPart": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration": {
+          "$ref": "#/$defs/duration"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "starting_conversations",
+            "cultivating_interest",
+            "making_disciples",
+            "explaining_beliefs"
+          ]
+        },
+        "format": {
+          "const": "demonstration"
+        },
+        "assigned_to": {
+          "type": "object",
+          "properties": {
+            "student": {
+              "$ref": "#/$defs/personName"
+            },
+            "helper": {
+              "$ref": "#/$defs/personName"
+            }
+          },
+          "required": [
+            "student",
+            "helper"
+          ],
+          "additionalProperties": false
+        },
+        "scene": {
+          "type": "string",
+          "enum": [
+            "door_to_door",
+            "informal_witnessing",
+            "public_witnessing"
+          ],
+          "description": "Scenes described in S-38 paragraph 14. Required for starting_conversations and cultivating_interest."
+        },
+        "source_material": {
+          "$ref": "#/$defs/sourceMaterial"
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional description, scenario or direction copied/adapted from the weekly workbook."
+        },
+        "auxiliary_room": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional room/group label for an assignment in an additional room. S-38 paragraph 27; during a circuit overseer visit, student parts in the congregation language are not held in additional rooms."
+        },
+        "mentioned_video": {
+          "$ref": "#/$defs/videoReference",
+          "description": "May be mentioned and discussed, but must not be shown during the student assignment (S-38 paragraph 15)."
+        },
+        "counsel_lesson": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/counselLesson"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Specific counsel lesson from the weekly workbook. Required to make the presence or absence of a separately designated counsel lesson explicit. Use null when none is designated; this does not remove the feedback described in S-38 paragraph 19."
+        }
+      },
+      "required": [
+        "title",
+        "duration",
+        "kind",
+        "format",
+        "assigned_to",
+        "counsel_lesson"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "starting_conversations",
+                  "cultivating_interest"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "scene"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "considerationPart": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration": {
+          "$ref": "#/$defs/duration"
+        },
+        "kind": {
+          "const": "what_would_you_say"
+        },
+        "format": {
+          "const": "consideration"
+        },
+        "assigned_to": {
+          "type": "object",
+          "properties": {
+            "presenter": {
+              "$ref": "#/$defs/personName"
+            }
+          },
+          "required": [
+            "presenter"
+          ],
+          "additionalProperties": false
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title",
+        "duration",
+        "kind",
+        "format",
+        "assigned_to"
+      ],
+      "additionalProperties": false,
+      "description": "Not a student demonstration. S-38 assigns this consideration to the meeting chairman or another qualified elder/ministerial servant."
+    },
+    "discoursePart": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration": {
+          "$ref": "#/$defs/duration"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "discourse",
+            "explaining_beliefs"
+          ]
+        },
+        "format": {
+          "const": "discourse"
+        },
+        "assigned_to": {
+          "type": "object",
+          "properties": {
+            "student": {
+              "$ref": "#/$defs/personName"
+            }
+          },
+          "required": [
+            "student"
+          ],
+          "additionalProperties": false
+        },
+        "source_material": {
+          "$ref": "#/$defs/sourceMaterial"
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mentioned_video": {
+          "$ref": "#/$defs/videoReference",
+          "description": "May be mentioned and discussed, but must not be shown during the student assignment (S-38 paragraph 15)."
+        },
+        "auxiliary_room": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional room/group label for an assignment in an additional room. S-38 paragraph 27; during a circuit overseer visit, student parts in the congregation language are not held in additional rooms."
+        },
+        "counsel_lesson": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/counselLesson"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Specific counsel lesson from the weekly workbook. Required to make the presence or absence of a separately designated counsel lesson explicit. Use null when none is designated; this does not remove the feedback described in S-38 paragraph 19."
+        }
+      },
+      "required": [
+        "title",
+        "duration",
+        "kind",
+        "format",
+        "assigned_to",
+        "counsel_lesson"
+      ],
+      "additionalProperties": false,
+      "description": "Student discourse. S-38 specifies a male student for these discourse assignments."
+    },
+    "ministryPart": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/demonstrationPart"
+        },
+        {
+          "$ref": "#/$defs/considerationPart"
+        },
+        {
+          "$ref": "#/$defs/discoursePart"
+        }
+      ]
+    },
+    "christianLifePart": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration": {
+          "$ref": "#/$defs/duration"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "talk",
+            "consideration",
+            "interview",
+            "video",
+            "other"
+          ],
+          "description": "Practical rendering classification, not a closed taxonomy defined by S-38. S-38 paragraph 16 discusses consideration and interviews; video parts may also appear in the weekly workbook."
+        },
+        "presenter": {
+          "$ref": "#/$defs/personName"
+        },
+        "interviewees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/personName"
+          },
+          "minItems": 1
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "local_needs"
+          ],
+          "description": "Set to local_needs for a Local Needs part. S-38 assigns Local Needs parts to elders."
+        }
+      },
+      "required": [
+        "title",
+        "duration",
+        "format",
+        "presenter"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "interview"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "required": [
+              "interviewees"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "not": {
+                  "const": "interview"
+                }
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "interviewees"
+              ]
+            }
+          }
+        }
+      ],
+      "additionalProperties": false,
+      "description": "One of the one or two parts in the first 15 minutes of Nossa Vida Cristã. Unless otherwise indicated, S-38 says these parts are assigned to qualified elders or ministerial servants; Local Needs parts are assigned to elders. Set kind: local_needs when applicable."
+    },
+    "christianLifeParts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/christianLifePart"
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "description": "One or two parts occupying the first 15 minutes of Nossa Vida Cristã. The combined duration should be checked by the Dart validator."
+    },
+    "congregationBibleStudy": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration": {
+          "const": "30:00"
+        },
+        "conductor": {
+          "$ref": "#/$defs/personName"
+        },
+        "reader": {
+          "$ref": "#/$defs/personName"
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title",
+        "duration",
+        "conductor",
+        "reader"
+      ],
+      "additionalProperties": false,
+      "description": "The conductor and reader. S-38 gives priority to a qualified elder; a qualified ministerial servant may be used when the congregation has few elders."
+    },
+    "circuitOverseerServiceTalk": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration": {
+          "const": "30:00"
+        },
+        "speaker": {
+          "$ref": "#/$defs/personName"
+        }
+      },
+      "required": [
+        "title",
+        "duration",
+        "speaker"
+      ],
+      "additionalProperties": false,
+      "description": "The 30-minute service talk by the circuit overseer that replaces the Congregation Bible Study during the visit."
+    },
+    "regularWeek": {
+      "type": "object",
+      "properties": {
+        "meeting_type": {
+          "const": "regular"
+        },
+        "week_of": {
+          "$ref": "#/$defs/weekOf"
+        },
+        "bible_reading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chairman": {
+          "$ref": "#/$defs/personName",
+          "description": "Meeting chairman; also gives the one-minute opening comments and three-minute final comments."
+        },
+        "songs": {
+          "$ref": "#/$defs/songs"
+        },
+        "prayers": {
+          "$ref": "#/$defs/prayers"
+        },
+        "treasures": {
+          "$ref": "#/$defs/treasures"
+        },
+        "ministry": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ministryPart"
+          },
+          "minItems": 1,
+          "description": "The complete 'Faça Seu Melhor no Ministério' section. Its parts should total 15 minutes."
+        },
+        "christian_life": {
+          "type": "object",
+          "properties": {
+            "parts": {
+              "$ref": "#/$defs/christianLifeParts"
+            },
+            "congregation_bible_study": {
+              "$ref": "#/$defs/congregationBibleStudy"
+            }
+          },
+          "required": [
+            "parts",
+            "congregation_bible_study"
+          ],
+          "additionalProperties": false
+        },
+        "workbook_url": {
+          "$ref": "#/$defs/workbookUrl"
+        }
+      },
+      "required": [
+        "meeting_type",
+        "week_of",
+        "bible_reading",
+        "chairman",
+        "songs",
+        "prayers",
+        "treasures",
+        "ministry",
+        "christian_life"
+      ],
+      "additionalProperties": false
+    },
+    "circuitOverseerVisitWeek": {
+      "type": "object",
+      "properties": {
+        "meeting_type": {
+          "const": "circuit_overseer_visit"
+        },
+        "week_of": {
+          "$ref": "#/$defs/weekOf"
+        },
+        "bible_reading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chairman": {
+          "$ref": "#/$defs/personName",
+          "description": "Meeting chairman; gives opening comments and gives final comments/announcements before the circuit overseer service talk."
+        },
+        "songs": {
+          "$ref": "#/$defs/songs"
+        },
+        "prayers": {
+          "type": "object",
+          "properties": {
+            "opening": {
+              "$ref": "#/$defs/personName"
+            },
+            "closing": {
+              "$ref": "#/$defs/personName",
+              "description": "Optional: the circuit overseer may invite another brother to offer the closing prayer."
+            }
+          },
+          "required": [
+            "opening"
+          ],
+          "additionalProperties": false
+        },
+        "treasures": {
+          "$ref": "#/$defs/treasures"
+        },
+        "ministry": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ministryPart"
+          },
+          "minItems": 1,
+          "description": "The complete 'Faça Seu Melhor no Ministério' section. During the visit, student assignments in the congregation's language are not held in additional rooms."
+        },
+        "christian_life": {
+          "type": "object",
+          "properties": {
+            "parts": {
+              "$ref": "#/$defs/christianLifeParts"
+            },
+            "circuit_overseer_talk": {
+              "$ref": "#/$defs/circuitOverseerServiceTalk"
+            }
+          },
+          "required": [
+            "parts",
+            "circuit_overseer_talk"
+          ],
+          "additionalProperties": false,
+          "description": "The 30-minute circuit overseer service talk replaces the Congregation Bible Study. The chairman's final comments and announcements occur before the service talk. The circuit overseer chooses the closing song."
+        },
+        "workbook_url": {
+          "$ref": "#/$defs/workbookUrl"
+        }
+      },
+      "required": [
+        "meeting_type",
+        "week_of",
+        "bible_reading",
+        "chairman",
+        "songs",
+        "prayers",
+        "treasures",
+        "ministry",
+        "christian_life"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "ministry": {
+              "items": {
+                "not": {
+                  "required": [
+                    "auxiliary_room"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "noMeetingWeek": {
+      "type": "object",
+      "properties": {
+        "meeting_type": {
+          "const": "no_meeting"
+        },
+        "week_of": {
+          "$ref": "#/$defs/weekOf"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "assembly_or_convention",
+            "memorial_week"
+          ]
+        },
+        "bible_reading": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional weekly Bible reading reference, if the congregation wants it shown even though there is no meeting."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workbook_url": {
+          "$ref": "#/$defs/workbookUrl"
+        }
+      },
+      "required": [
+        "meeting_type",
+        "week_of",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "S-38 states that there is no congregation meeting during an assembly/convention week or when the Memorial falls on a weekday."
+    },
+    "counselLesson": {
+      "type": "object",
+      "description": "The specific student counsel lesson printed in parentheses beside the assignment in the weekly workbook (S-38 paragraph 6). Use null when the workbook does not designate a separate counsel lesson for this assignment. Null does not mean that the one-minute commendation and counsel after a student assignment are omitted (S-38 paragraph 19).",
+      "properties": {
+        "publication_code": {
+          "type": "string",
+          "enum": [
+            "th",
+            "lmd"
+          ],
+          "description": "th = Melhore sua leitura e seu ensino; lmd = Ame as Pessoas."
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "For example: lição 3 ponto 4, lição 7, or apêndice A ponto 21."
+        }
+      },
+      "required": [
+        "publication_code",
+        "reference"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

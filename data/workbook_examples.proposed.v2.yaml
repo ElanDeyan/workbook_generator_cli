@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=./workbook_schema.json
+# One file contains the sequence of weeks in the two-month workbook period.
+# week_of is the Monday of the week; the displayed date range is derived by the app.
+
+- meeting_type: regular
+  week_of: "2027-01-04"
+  bible_reading: "JEREMIAS 1-2"
+  chairman: "Nome do presidente"
+  songs:
+    opening: "Cântico 1"
+    middle: "Cântico 2"
+    closing: "Cântico 3"
+  prayers:
+    opening: "Nome do irmão"
+    closing: "Nome do irmão"
+  treasures:
+    speech:
+      title: "1. Tema do discurso"
+      duration: "10:00"
+      speaker: "Nome do orador"
+    spiritual_gems:
+      duration: "10:00"
+      presenter: "Nome do dirigente"
+    bible_reading:
+      duration: "4:00"
+      student: "Nome do estudante"
+  ministry:
+    - title: "4. Iniciando conversas"
+      duration: "3:00"
+      kind: starting_conversations
+      format: demonstration
+      scene: door_to_door
+      assigned_to:
+        student: "Nome do estudante"
+        helper: "Nome do ajudante"
+      counsel_lesson:
+        publication_code: lmd
+        reference: "lição 3 ponto 3"
+      source_material:
+        publication_code: lmd
+        reference: "lição 3"
+      instructions: "Ofereça um estudo bíblico de maneira direta."
+
+    - title: "5. O que você diria?"
+      duration: "5:00"
+      kind: what_would_you_say
+      format: consideration
+      assigned_to:
+        presenter: "Nome do ancião ou servo ministerial qualificado"
+      instructions: "Adapte a consideração às circunstâncias locais."
+
+    - title: "6. Discurso"
+      duration: "5:00"
+      kind: discourse
+      format: discourse
+      assigned_to:
+        student: "Nome do estudante"
+      counsel_lesson:
+        publication_code: th
+        reference: "lição 7"
+      source_material:
+        publication_code: lmd
+        reference: "apêndice A ponto 21"
+      instructions: "Destaque como os textos bíblicos podem ser usados no ministério."
+
+  christian_life:
+    parts:
+      - title: "7. Necessidades locais"
+        duration: "10:00"
+        kind: local_needs
+        format: talk
+        presenter: "Nome do ancião"
+      - title: "8. Entrevista"
+        duration: "5:00"
+        format: interview
+        presenter: "Nome do entrevistador"
+        interviewees:
+          - "Nome do entrevistado"
+    congregation_bible_study:
+      title: "Estudo Bíblico de Congregação"
+      duration: "30:00"
+      conductor: "Nome do dirigente"
+      reader: "Nome do leitor"
+      material: "Livro e capítulos designados"
+  workbook_url: "https://www.jw.org/pt/"
+
+- meeting_type: circuit_overseer_visit
+  week_of: "2027-02-01"
+  bible_reading: "JEREMIAS 26-27"
+  chairman: "Nome do presidente"
+  songs:
+    opening: "Cântico 1"
+    middle: "Cântico 2"
+    closing: "Cântico escolhido pelo superintendente de circuito"
+  prayers:
+    opening: "Nome do irmão"
+  treasures:
+    speech:
+      title: "1. Tema do discurso"
+      duration: "10:00"
+      speaker: "Nome do orador"
+    spiritual_gems:
+      duration: "10:00"
+      presenter: "Nome do dirigente"
+    bible_reading:
+      duration: "4:00"
+      student: "Nome do estudante"
+  ministry:
+    - title: "4. Fazendo discípulos"
+      duration: "5:00"
+      kind: making_disciples
+      format: demonstration
+      assigned_to:
+        student: "Nome do estudante"
+        helper: "Nome do ajudante"
+      counsel_lesson:
+        publication_code: lmd
+        reference: "lição 11 ponto 2"
+  christian_life:
+    parts:
+      - title: "5. Tema da parte"
+        duration: "15:00"
+        format: consideration
+        presenter: "Nome do orador"
+    circuit_overseer_talk:
+      title: "Discurso de serviço"
+      duration: "30:00"
+      speaker: "Nome do superintendente de circuito"
+
+- meeting_type: no_meeting
+  week_of: "2027-02-15"
+  reason: assembly_or_convention
+  bible_reading: "JEREMIAS 36-38"
+  notes: "Semana da assembleia de circuito."
