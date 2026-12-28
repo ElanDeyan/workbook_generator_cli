@@ -4,7 +4,7 @@ version: 0.0.1
 repository: https://github.com/ElanDeyan/workbook_generator_cli
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 
 workspace:
   - pkgs/workbook_generator_cli
@@ -14,5 +14,6 @@ workspace:
 dev_dependencies:
   cognitive_complexity: ^2.0.1
   dedupe: ^0.1.0
+  skills: ^1.1.0
   undead: ^0.1.1
   very_good_analysis: ^11.0.0
