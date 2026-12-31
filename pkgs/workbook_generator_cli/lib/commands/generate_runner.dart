@@ -5,6 +5,7 @@ import 'package:dey_dev_utils/result.dart';
 import 'package:dey_dev_utils/scope.dart';
 import 'package:shared_assets/shared_assets.dart';
 import 'package:workbook_generator_core/input/yaml/workbook_parser.dart';
+import 'package:workbook_generator_core/presentation/plain_text_generator.dart';
 import 'package:workbook_generator_core/services/pdf_generator.dart';
 
 enum _GenerateFormat {
@@ -123,7 +124,8 @@ final class GenerateCommand() extends Command<void> {
       return .err(parsedWorkbookResult.err!, .current);
     }
 
-    final meetingWeeks = parsedWorkbookResult.ok!.meetingWeeks;
+    final workbook = parsedWorkbookResult.ok!;
+    final meetingWeeks = workbook.meetingWeeks;
 
     assert(
       !(outputPlace == .stdout && formatOption == .pdf),
@@ -149,7 +151,7 @@ final class GenerateCommand() extends Command<void> {
           case .pdf:
             final sharedAssets = await SharedAssets.load();
             final bytes = await generatePdf(
-              meetingWeeks: meetingWeeks,
+              workbook: workbook,
               iconProvider: sharedAssets,
               fontFileBytes: sharedAssets.fontFileBytes,
             );
@@ -160,7 +162,8 @@ final class GenerateCommand() extends Command<void> {
           case .md || .whatsapp:
             final content = meetingWeeks
                 .map(
-                  (week) => week.toShareableText(
+                  (week) => generatePlainText(
+                    week,
                     richTextKind: formatOption == .md ? .markdown : .whatsApp,
                   ),
                 )
@@ -180,7 +183,8 @@ final class GenerateCommand() extends Command<void> {
 
         final content = meetingWeeks
             .map(
-              (week) => week.toShareableText(
+              (week) => generatePlainText(
+                week,
                 richTextKind: formatOption == .md ? .markdown : .whatsApp,
               ),
             )

@@ -3,7 +3,7 @@ import 'dart:collection';
 import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
 
 final class Workbook {
-  Workbook({required Iterable<MeetingWeek> meetingWeeks})
+  new({required Iterable<MeetingWeek> meetingWeeks})
     : meetingWeeks = _validatedMeetingWeeks(meetingWeeks);
 
   final UnmodifiableListView<MeetingWeek> meetingWeeks;
@@ -14,10 +14,9 @@ UnmodifiableListView<MeetingWeek> _validatedMeetingWeeks(
 ) {
   final weeks = meetingWeeks.toList()
     ..sort(
-      (a, b) =>
-          a.weekOf.millisecondsSinceEpoch.compareTo(
-            b.weekOf.millisecondsSinceEpoch,
-          ),
+      (a, b) => a.weekOf.millisecondsSinceEpoch.compareTo(
+        b.weekOf.millisecondsSinceEpoch,
+      ),
     );
   final seenWeeks = <String>{};
   for (final week in weeks) {

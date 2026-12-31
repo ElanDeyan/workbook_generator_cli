@@ -29,7 +29,7 @@ void main() {
     final week = _parseNoMeetingWeek('2027-02-01');
     final workbook = Workbook(meetingWeeks: [week]);
 
-    expect(() => workbook.meetingWeeks.clear(), throwsUnsupportedError);
+    expect(workbook.meetingWeeks.clear, throwsUnsupportedError);
   });
 }
 

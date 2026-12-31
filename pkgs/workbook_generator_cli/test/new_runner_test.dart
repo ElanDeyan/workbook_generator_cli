@@ -33,10 +33,7 @@ void main() {
 
         final parsed = await parseWorkbook(target.readAsStringSync());
         expect(parsed.isErr, isFalse, reason: '${parsed.err}');
-        expect(
-          parsed.ok!.meetingWeeks.single,
-          isA<RegularMeetingWeek>(),
-        );
+        expect(parsed.ok!.meetingWeeks.single, isA<RegularMeetingWeek>());
       },
     );
 

@@ -14,36 +14,6 @@ final class NoMeetingWeek({
   List<Assignment> get assignments => [];
 
   @override
-  String toShareableText({RichTextKind richTextKind = .none}) {
-    final buffer = StringBuffer()
-      ..writeln('Semana de $weeksMonday'.applyBoldBy(richTextKind))
-      ..writeln();
-
-    if (bibleReading != null) {
-      buffer
-        ..writeln(bibleReading?.applyBoldBy(richTextKind))
-        ..writeln();
-    }
-
-    buffer
-      ..writeln(reason.schemaValue.applyBoldBy(richTextKind))
-      ..writeln();
-
-    if (notes != null) {
-      buffer
-        ..writeln(notes?.applyBoldBy(richTextKind))
-        ..writeln();
-    }
-
-    if (workbookLink != null) {
-      buffer
-        ..writeln('Link: ${workbookLink.toString().applyBoldBy(richTextKind)}')
-        ..writeln();
-    }
-    return buffer.toString();
-  }
-
-  @override
   String toString() {
     return 'NoMeetingWeek(weekOf: $weekOf, bibleReading: $bibleReading, '
         'reason: $reason, notes: $notes, link: $workbookLink)';
@@ -75,10 +45,7 @@ final class NoMeetingWeek({
         when weekOfPattern.hasMatch(weekOfString)) {
       final weekOfResult = MeetingWeek.parseWeekOf(weekOfString);
       if (weekOfResult.isErr) {
-        return .err(
-          weekOfResult.err!,
-          .current,
-        );
+        return .err(weekOfResult.err!, .current);
       }
       final weekOf = weekOfResult.ok!;
 

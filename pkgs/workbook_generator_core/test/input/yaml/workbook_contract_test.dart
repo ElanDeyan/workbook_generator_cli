@@ -19,9 +19,8 @@ void main() {
   });
 
   test('schema and parser accept the proposed v2 fixture', () async {
-    final source = File(
-      '../../data/workbook_examples.proposed.v2.yaml',
-    ).readAsStringSync();
+    final source = File('../../data/workbook_examples.proposed.v2.yaml')
+        .readAsStringSync();
 
     await _expectSchemaAndParserAccept(schema, source);
     final parsed = await parseWorkbook(source);
@@ -32,30 +31,26 @@ void main() {
       MinistryFormat.consideration,
       MinistryFormat.discourse,
     ]);
-    expect(
-      parts.first.assignedTo,
-      isA<DemonstrationMinistryParticipants>(),
-    );
+    expect(parts.first.assignedTo, isA<DemonstrationMinistryParticipants>());
     expect(
       parts.elementAt(1).assignedTo,
       isA<ConsiderationMinistryParticipants>(),
     );
-    expect(
-      parts.elementAt(2).assignedTo,
-      isA<DiscourseMinistryParticipants>(),
-    );
+    expect(parts.elementAt(2).assignedTo, isA<DiscourseMinistryParticipants>());
   });
 
   test('schema and parser accept the January 2027 edge fixture', () async {
-    final source = File(
-      'test/input/yaml/fixtures/january_2027_edge.yaml',
-    ).readAsStringSync();
+    final source = File('test/input/yaml/fixtures/january_2027_edge.yaml')
+        .readAsStringSync();
 
     await _expectSchemaAndParserAccept(schema, source);
     final parsed = await parseWorkbook(source);
     final meeting = parsed.ok!.meetingWeeks.single as RegularMeetingWeek;
     final part = meeting.applyYourselfToMinistry.parts.single;
-    expect(part.sourceMaterial?.reference, 'lesson 20 introduction and point 1');
+    expect(
+      part.sourceMaterial?.reference,
+      'lesson 20 introduction and point 1',
+    );
     expect(
       part.instructions,
       'Apply material from Love People—Make Disciples lesson 11 point 3.',
@@ -215,10 +210,7 @@ void main() {
   });
 }
 
-Future<void> _expectSchemaAndParserAccept(
-  Schema schema,
-  String source,
-) async {
+Future<void> _expectSchemaAndParserAccept(Schema schema, String source) async {
   final decoded = await const YamlDecoder().decode(source);
   expect(decoded.isErr, isFalse, reason: '${decoded.err}');
   final schemaErrors = await schema.validate(
@@ -230,10 +222,7 @@ Future<void> _expectSchemaAndParserAccept(
   expect(parsed.isErr, isFalse, reason: '${parsed.err}');
 }
 
-Future<void> _expectSchemaAndParserReject(
-  Schema schema,
-  String source,
-) async {
+Future<void> _expectSchemaAndParserReject(Schema schema, String source) async {
   final decoded = await const YamlDecoder().decode(source);
   expect(decoded.isErr, isFalse, reason: '${decoded.err}');
   final schemaErrors = await schema.validate(

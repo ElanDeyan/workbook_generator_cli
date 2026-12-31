@@ -87,7 +87,12 @@ final class const AssignmentMessage({
             helper.self,
           ].join(' e '),
         };
-        return 'Olá, queridos(as) ${names.applyBoldBy(_richTextKind).applyItalicBy(_richTextKind)}!';
+        final formattedNames = names
+            .applyBoldBy(_richTextKind)
+            .applyItalicBy(_richTextKind);
+        return isSinglePersonAssignment
+            ? 'Olá, querido irmão $formattedNames!'
+            : 'Olá, queridos(as) $formattedNames!';
       case _:
         throw StateError('Unsupported assignment: $_assignment');
     }
@@ -177,6 +182,15 @@ final class const AssignmentMessage({
         if (assignment.instructions case final instructions?) {
           buffer.writeln(instructions);
         }
+        if (assignment.sourceMaterial case final material?) {
+          buffer.writeAll([
+            _openBookEmoji,
+            '${'Material'.applyBoldBy(_richTextKind)}:',
+            '${material.publicationCode} ${material.reference}',
+            ?material.title,
+          ], ' ');
+          buffer.writeln();
+        }
         if (assignment.counselLesson case final lesson?) {
           buffer.writeAll([
             _openBookEmoji,
@@ -192,13 +206,15 @@ final class const AssignmentMessage({
             helper.self,
           ].join(' e '),
         };
+        final assigneeLabel = isSinglePersonAssignment
+            ? 'Designado'.applyBoldBy(_richTextKind)
+            : 'Designados'.applyBoldBy(_richTextKind);
+        final assigneeEmoji = isSinglePersonAssignment
+            ? _bustInSilhouetteEmoji
+            : _twoPersonsInSilhouetteEmoji;
         buffer
           ..writeln()
-          ..writeAll([
-            _twoPersonsInSilhouetteEmoji,
-            '${'Designados'.applyBoldBy(_richTextKind)}:',
-            names,
-          ], ' ');
+          ..writeAll([assigneeEmoji, '$assigneeLabel:', names], ' ');
       case _:
         throw StateError('Unsupported assignment: $_assignment');
     }

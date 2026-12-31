@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
+import 'package:workbook_generator_core/domain/meeting_week/workbook.dart';
 import 'package:workbook_generator_core/presentation/apply_yourself_to_ministry_presenter.dart';
 import 'package:workbook_generator_core/presentation/christian_life_presenter.dart';
 import 'package:workbook_generator_core/presentation/treasures_presentation.dart';
@@ -14,7 +15,7 @@ extension type FontFileBytes(Uint8List bytes) {
 }
 
 Future<Uint8List> generatePdf({
-  required Iterable<MeetingWeek> meetingWeeks,
+  required Workbook workbook,
   required IconProvider iconProvider,
   FontFileBytes? fontFileBytes,
 }) async {
@@ -22,7 +23,7 @@ Future<Uint8List> generatePdf({
 
   final doc = pw.Document(theme: .withFont(base: font));
 
-  for (final meetingWeek in meetingWeeks) {
+  for (final meetingWeek in workbook.meetingWeeks) {
     final page = await _buildPage(
       meetingWeek: meetingWeek,
       iconProvider: iconProvider,

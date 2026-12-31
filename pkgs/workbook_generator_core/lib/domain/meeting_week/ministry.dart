@@ -234,7 +234,7 @@ final class const SchemaCounselLesson({
 });
 
 final class SchemaMinistryPart {
-  SchemaMinistryPart({
+  new({
     required this.title,
     required this.duration,
     required this.kind,
@@ -269,7 +269,11 @@ final class SchemaMinistryPart {
             kind != .followingUp &&
             kind != .makingDisciples &&
             kind != .explainingYourBeliefs) {
-          throw ArgumentError.value(kind, 'kind', 'Invalid demonstration kind.');
+          throw ArgumentError.value(
+            kind,
+            'kind',
+            'Invalid demonstration kind.',
+          );
         }
         if (assignedTo is! DemonstrationMinistryParticipants) {
           throw ArgumentError.value(
@@ -294,7 +298,11 @@ final class SchemaMinistryPart {
         }
       case .consideration:
         if (kind != .whatWouldYouSay) {
-          throw ArgumentError.value(kind, 'kind', 'Invalid consideration kind.');
+          throw ArgumentError.value(
+            kind,
+            'kind',
+            'Invalid consideration kind.',
+          );
         }
         if (assignedTo is! ConsiderationMinistryParticipants) {
           throw ArgumentError.value(

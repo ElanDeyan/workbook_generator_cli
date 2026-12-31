@@ -4,10 +4,7 @@ import 'package:workbook_generator_core/input/yaml/workbook_mapper.dart';
 import 'package:workbook_generator_core/input/yaml/yaml_decoder.dart';
 
 final class WorkbookParseException implements Exception {
-  const WorkbookParseException({
-    required this.path,
-    required this.message,
-  });
+  const new({required this.path, required this.message});
 
   final String path;
   final String message;

@@ -1,5 +1,6 @@
 import 'package:test/test.dart';
 import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
+import 'package:workbook_generator_core/presentation/plain_text_generator.dart';
 
 void main() {
   group('OverseerVisitMeetingWeek.fromMap', () {
@@ -20,7 +21,7 @@ void main() {
         'Treasures Speaker',
       );
       expect(meeting.applyYourselfToMinistry.parts, hasLength(1));
-      expect(meeting.toShareableText(), isNot(contains('Oração final')));
+      expect(generatePlainText(meeting), isNot(contains('Oração final')));
     });
 
     test('parses current schema with closing prayer', () {

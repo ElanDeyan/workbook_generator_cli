@@ -12,10 +12,7 @@ final class const YamlDecoder() {
       );
       return .ok(documents);
     } on YamlException catch (error) {
-      return .err(
-        FormatException('Invalid YAML: $error'),
-        .current,
-      );
+      return .err(FormatException('Invalid YAML: $error'), .current);
     }
   }
 

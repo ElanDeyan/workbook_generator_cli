@@ -1,5 +1,4 @@
 import 'package:dey_dev_utils/result.dart';
-import 'package:dey_dev_utils/scope.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:workbook_generator_core/domain/meeting_week/assignments/assignment.dart';
 import 'package:workbook_generator_core/domain/meeting_week/christian_life.dart';
@@ -10,8 +9,6 @@ import 'package:workbook_generator_core/domain/meeting_week/ministry.dart';
 import 'package:workbook_generator_core/domain/meeting_week/treasures.dart';
 import 'package:workbook_generator_core/domain/shared/name.dart';
 import 'package:workbook_generator_core/protocols/assigns.dart';
-import 'package:workbook_generator_core/protocols/shareable_text.dart';
-import 'package:workbook_generator_core/utils/rich_text_utils.dart';
 
 part 'no_meeting_week.dart';
 part 'overseer_visit_meeting_week.dart';
@@ -20,11 +17,8 @@ part 'regular_meeting_week.dart';
 
 final weekOfPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
-sealed class MeetingWeek implements ShareableText, Assigns {
-  MeetingWeek({
-    required this.workbookLink,
-    required this.weekOf,
-  }) {
+sealed class MeetingWeek implements Assigns {
+  new({required this.workbookLink, required this.weekOf}) {
     if (weekOf.weekday != DateTime.monday) {
       throw ArgumentError.value(
         weekOf,
@@ -71,24 +65,15 @@ sealed class MeetingWeek implements ShareableText, Assigns {
         .current,
       );
     }
-
   }
 
-  static Result<tz.TZDateTime, FormatException> parseWeekOf(
-    String value,
-  ) {
+  static Result<tz.TZDateTime, FormatException> parseWeekOf(String value) {
     if (!weekOfPattern.hasMatch(value)) {
-      return .err(
-        FormatException('Invalid week_of format: $value'),
-        .current,
-      );
+      return .err(FormatException('Invalid week_of format: $value'), .current);
     }
     final parsed = DateTime.tryParse(value);
     if (parsed == null) {
-      return .err(
-        FormatException('Invalid week_of value: $value'),
-        .current,
-      );
+      return .err(FormatException('Invalid week_of value: $value'), .current);
     }
     final weekOf = tz.TZDateTime.from(parsed, tz.UTC);
     if (weekOf.weekday != DateTime.monday) {
