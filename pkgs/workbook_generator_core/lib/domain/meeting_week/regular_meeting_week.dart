@@ -31,14 +31,12 @@ final class const RegularMeetingWeek({
   @override
   List<Object> get assignments => [
     treasuresFromGodsWord.bibleReading,
-    ...?applyYourselfToMinistry.schemaAssignments,
+    ...applyYourselfToMinistry.parts,
   ];
 
   @override
   String toShareableText({RichTextKind richTextKind = .none}) {
-    final schemaMinistryAssignments =
-        applyYourselfToMinistry.schemaAssignments ??
-        const <SchemaMinistryPart>[];
+    final ministryParts = applyYourselfToMinistry.parts;
     final buffer = StringBuffer()
       ..writeln('Semana de $weeksMonday'.applyBoldBy(richTextKind))
       ..writeln()
@@ -62,7 +60,7 @@ final class const RegularMeetingWeek({
         '${treasuresFromGodsWord.speech.title} '
                 '(${treasuresFromGodsWord.speech.duration.inMinutes} min)'
             .applyBoldBy(richTextKind);
-    final treasuresSpeechName = '${treasuresFromGodsWord.speech.name}'
+    final treasuresSpeechName = '${treasuresFromGodsWord.speech.speaker}'
         .applyItalicBy(richTextKind);
 
     buffer
@@ -94,23 +92,22 @@ final class const RegularMeetingWeek({
       ..writeln('FAÇA SEU MELHOR NO MINISTÉRIO'.applyBoldBy(richTextKind))
       ..writeln()
       ..writeAll([
-        for (final assignment in schemaMinistryAssignments)
+        for (final assignment in ministryParts)
           run(() {
             final title =
                 '${assignment.title} '
                         '(${assignment.duration.inMinutes} min)'
                     .applyBoldBy(richTextKind);
             final names = switch (assignment.assignedTo) {
-              SchemaMinistryAssignedTo(
-                :final presenter,
+              ConsiderationMinistryParticipants(:final presenter) =>
+                presenter.toString(),
+              DiscourseMinistryParticipants(:final student) =>
+                student.toString(),
+              DemonstrationMinistryParticipants(
                 :final student,
                 :final helper,
               ) =>
-                [
-                  presenter,
-                  student,
-                  helper,
-                ].nonNulls.map((name) => name.toString()).join(' e '),
+                '${student.toString()} e ${helper.toString()}',
             }.applyItalicBy(richTextKind);
 
             return '$title - $names';

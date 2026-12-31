@@ -54,10 +54,9 @@ final class const AssignmentMessage({
     MinistryAssignment() => false,
     BibleReadingAssignment() || SinglePersonAssignment() => true,
     SchemaMinistryPart(:final assignedTo) => switch (assignedTo) {
-      SchemaMinistryAssignedTo(presenter: final _?) => true,
-      SchemaMinistryAssignedTo(student: final _?, helper: null) => true,
-      SchemaMinistryAssignedTo(student: final _?, helper: final _?) => false,
-      _ => false,
+      ConsiderationMinistryParticipants() ||
+      DiscourseMinistryParticipants() => true,
+      DemonstrationMinistryParticipants() => false,
     },
     _ => throw StateError('Unsupported assignment: $_assignment'),
   };
@@ -81,15 +80,12 @@ final class const AssignmentMessage({
         return 'Olá, querido irmão $formattedName!';
       case SchemaMinistryPart(:final assignedTo):
         final names = switch (assignedTo) {
-          SchemaMinistryAssignedTo(presenter: final presenter?) =>
-            presenter.self,
-          SchemaMinistryAssignedTo(
-            student: final student?,
-            helper: final helper?,
-          ) =>
-            [student.self, helper.self].join(' e '),
-          SchemaMinistryAssignedTo(student: final student?) => student.self,
-          _ => '',
+          ConsiderationMinistryParticipants(:final presenter) => presenter.self,
+          DiscourseMinistryParticipants(:final student) => student.self,
+          DemonstrationMinistryParticipants(:final student, :final helper) => [
+            student.self,
+            helper.self,
+          ].join(' e '),
         };
         return 'Olá, queridos(as) ${names.applyBoldBy(_richTextKind).applyItalicBy(_richTextKind)}!';
       case _:
@@ -189,15 +185,12 @@ final class const AssignmentMessage({
           ], ' ');
         }
         final names = switch (assignment.assignedTo) {
-          SchemaMinistryAssignedTo(presenter: final presenter?) =>
-            presenter.self,
-          SchemaMinistryAssignedTo(
-            student: final student?,
-            helper: final helper?,
-          ) =>
-            [student.self, helper.self].join(' e '),
-          SchemaMinistryAssignedTo(student: final student?) => student.self,
-          _ => '',
+          ConsiderationMinistryParticipants(:final presenter) => presenter.self,
+          DiscourseMinistryParticipants(:final student) => student.self,
+          DemonstrationMinistryParticipants(:final student, :final helper) => [
+            student.self,
+            helper.self,
+          ].join(' e '),
         };
         buffer
           ..writeln()

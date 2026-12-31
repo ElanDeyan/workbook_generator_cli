@@ -144,24 +144,25 @@ final class MessagesCommand() extends Command<void> {
         final names = switch (assignment) {
           BibleReadingAssignment(:final reader) => [reader.self],
           SchemaMinistryPart(:final assignedTo) => switch (assignedTo) {
-            SchemaMinistryAssignedTo(
-              :final presenter,
-              :final student,
-              :final helper,
-            ) =>
-              [
-                presenter,
-                student,
-                helper,
-              ].nonNulls.map((name) => name.self).toList(),
+            ConsiderationMinistryParticipants(:final presenter) => [
+              presenter.self,
+            ],
+            DiscourseMinistryParticipants(:final student) => [student.self],
+            DemonstrationMinistryParticipants(:final student, :final helper) =>
+              [student.self, helper.self],
           },
           _ => <String>[],
         };
         final isStudentAssignment = switch (assignment) {
           BibleReadingAssignment() => true,
           SchemaMinistryPart(:final format, :final assignedTo) =>
-            (format == 'demonstration' || format == 'discourse') &&
-                assignedTo.student != null,
+            (format == MinistryFormat.demonstration ||
+                    format == MinistryFormat.discourse) &&
+                switch (assignedTo) {
+                  DiscourseMinistryParticipants() ||
+                  DemonstrationMinistryParticipants() => true,
+                  ConsiderationMinistryParticipants() => false,
+                },
           _ => false,
         };
         if (!allAssignments && !isStudentAssignment) {

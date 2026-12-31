@@ -5,24 +5,76 @@ import 'package:workbook_generator_core/domain/meeting_week/assignments/assignme
 import 'package:workbook_generator_core/domain/meeting_week/source_material.dart';
 import 'package:workbook_generator_core/domain/shared/name.dart';
 
-enum MinistryAssignmentKind({required final String jsonValue}) {
-  startingAConversation(jsonValue: 'starting_a_conversation'),
-  followingUp(jsonValue: 'following_up'),
-  whatWouldYouSay(jsonValue: 'what_would_you_say'),
-  makingDisciples(jsonValue: 'making_disciples'),
-  explainingYourBeliefs(jsonValue: 'explaining_your_beliefs'),
-  talk(jsonValue: 'talk');
+enum MinistryAssignmentKind({
+  required final String legacyJsonValue,
+  required final String schemaJsonValue,
+}) {
+  startingAConversation(
+    legacyJsonValue: 'starting_a_conversation',
+    schemaJsonValue: 'starting_conversations',
+  ),
+  followingUp(
+    legacyJsonValue: 'following_up',
+    schemaJsonValue: 'cultivating_interest',
+  ),
+  whatWouldYouSay(
+    legacyJsonValue: 'what_would_you_say',
+    schemaJsonValue: 'what_would_you_say',
+  ),
+  makingDisciples(
+    legacyJsonValue: 'making_disciples',
+    schemaJsonValue: 'making_disciples',
+  ),
+  explainingYourBeliefs(
+    legacyJsonValue: 'explaining_your_beliefs',
+    schemaJsonValue: 'explaining_beliefs',
+  ),
+  talk(legacyJsonValue: 'talk', schemaJsonValue: 'discourse');
 
   static Result<MinistryAssignmentKind, FormatException> fromJsonValue(
     String jsonValue,
   ) {
     for (final kind in MinistryAssignmentKind.values) {
-      if (kind.jsonValue == jsonValue) {
+      if (kind.legacyJsonValue == jsonValue) {
         return .ok(kind);
       }
     }
     return .err(
       FormatException('Invalid MinistryAssignmentKind: $jsonValue'),
+      .current,
+    );
+  }
+
+  static Result<MinistryAssignmentKind, FormatException> fromSchemaJsonValue(
+    String jsonValue,
+  ) {
+    for (final kind in MinistryAssignmentKind.values) {
+      if (kind.schemaJsonValue == jsonValue) {
+        return .ok(kind);
+      }
+    }
+    return .err(
+      FormatException('Invalid schema MinistryAssignmentKind: $jsonValue'),
+      .current,
+    );
+  }
+}
+
+enum MinistryFormat({required final String jsonValue}) {
+  demonstration(jsonValue: 'demonstration'),
+  consideration(jsonValue: 'consideration'),
+  discourse(jsonValue: 'discourse');
+
+  static Result<MinistryFormat, FormatException> fromJsonValue(
+    String jsonValue,
+  ) {
+    for (final format in MinistryFormat.values) {
+      if (format.jsonValue == jsonValue) {
+        return .ok(format);
+      }
+    }
+    return .err(
+      FormatException('Invalid MinistryFormat: $jsonValue'),
       .current,
     );
   }
@@ -47,18 +99,17 @@ enum SchoolPublicationReference({required final String publicationCode}) {
 }
 
 final class const ApplyYourselfToMinistry({
-  required final UnmodifiableListView<MinistryAssignment> assignments,
-  final UnmodifiableListView<SchemaMinistryPart>? schemaAssignments,
+  required final UnmodifiableListView<SchemaMinistryPart> parts,
 }) {
   @override
   String toString() {
-    return 'ApplyYourselfToMinistry(assignments: $assignments)';
+    return 'ApplyYourselfToMinistry(parts: $parts)';
   }
 
   static Result<ApplyYourselfToMinistry, FormatException> fromMap(
     List<Map<String, Object?>> dartListOfMaps,
   ) {
-    final assignments = <MinistryAssignment>[];
+    final parts = <SchemaMinistryPart>[];
     for (final item in dartListOfMaps) {
       final result = MinistryAssignment.fromMap(item);
       if (result.isErr) {
@@ -67,10 +118,14 @@ final class const ApplyYourselfToMinistry({
           .current,
         );
       }
-      assignments.add(result.ok!);
+      final part = _fromLegacyAssignment(result.ok!);
+      if (part.isErr) {
+        return .err(part.err!, .current);
+      }
+      parts.add(part.ok!);
     }
 
-    return .ok(.new(assignments: .new(assignments)));
+    return .ok(.new(parts: .new(parts)));
   }
 
   static Result<ApplyYourselfToMinistry, FormatException> fromSchemaMap(
@@ -97,17 +152,82 @@ final class const ApplyYourselfToMinistry({
       }
       assignments.add(result.ok!);
     }
-    return .ok(
-      .new(assignments: .new([]), schemaAssignments: .new(assignments)),
-    );
+    return .ok(.new(parts: .new(assignments)));
   }
 }
 
-final class const SchemaMinistryAssignedTo({
-  required final Name? presenter,
-  required final Name? student,
-  required final Name? helper,
-});
+Result<SchemaMinistryPart, FormatException> _fromLegacyAssignment(
+  MinistryAssignment assignment,
+) {
+  final format = switch (assignment.kind) {
+    .startingAConversation ||
+    .followingUp ||
+    .makingDisciples ||
+    .explainingYourBeliefs => MinistryFormat.demonstration,
+    .whatWouldYouSay => MinistryFormat.consideration,
+    .talk => MinistryFormat.discourse,
+  };
+  final assignedTo = switch (assignment.kind) {
+    .whatWouldYouSay =>
+      assignment.names.firstOrNull == null
+          ? null
+          : ConsiderationMinistryParticipants(
+              presenter: assignment.names.first,
+            ),
+    .talk =>
+      assignment.names.firstOrNull == null
+          ? null
+          : DiscourseMinistryParticipants(student: assignment.names.first),
+    _ =>
+      assignment.names.length < 2
+          ? null
+          : DemonstrationMinistryParticipants(
+              student: assignment.names.first,
+              helper: assignment.names[1],
+            ),
+  };
+  if (assignedTo == null) {
+    return .err(
+      const .new('Legacy ministry assignment has invalid participants.'),
+      .current,
+    );
+  }
+  return .ok(
+    .new(
+      title: assignment.title,
+      duration: assignment.duration,
+      kind: assignment.kind,
+      format: format,
+      assignedTo: assignedTo,
+      counselLesson: null,
+      hasCounselLesson: format != .consideration,
+      scene:
+          format == .demonstration &&
+              (assignment.kind == .startingAConversation ||
+                  assignment.kind == .followingUp)
+          ? 'door_to_door'
+          : null,
+      sourceMaterial: null,
+      instructions: assignment.description,
+      auxiliaryRoom: null,
+      mentionedVideo: null,
+    ),
+  );
+}
+
+sealed class const SchemaMinistryAssignedTo();
+
+final class const ConsiderationMinistryParticipants({
+  required final Name presenter,
+}) extends SchemaMinistryAssignedTo;
+
+final class const DiscourseMinistryParticipants({required final Name student})
+    extends SchemaMinistryAssignedTo;
+
+final class const DemonstrationMinistryParticipants({
+  required final Name student,
+  required final Name helper,
+}) extends SchemaMinistryAssignedTo;
 
 final class const SchemaCounselLesson({
   required final String publicationCode,
@@ -117,8 +237,8 @@ final class const SchemaCounselLesson({
 final class const SchemaMinistryPart({
   required final String title,
   required final Duration duration,
-  required final String kind,
-  required final String format,
+  required final MinistryAssignmentKind kind,
+  required final MinistryFormat format,
   required final SchemaMinistryAssignedTo assignedTo,
   required final SchemaCounselLesson? counselLesson,
   required final bool hasCounselLesson,
@@ -132,16 +252,16 @@ final class const SchemaMinistryPart({
     Map<String, Object?> dartMap, {
     bool allowAuxiliaryRoom = true,
   }) {
-    final format = dartMap['format'];
-    final kind = dartMap['kind'];
+    final formatValue = dartMap['format'];
+    final kindValue = dartMap['kind'];
     final title = dartMap['title'];
     final durationString = dartMap['duration'];
     final assignedToMap = dartMap['assigned_to'];
     if (title is! String ||
         title.trim().isEmpty ||
         durationString is! String ||
-        kind is! String ||
-        format is! String ||
+        kindValue is! String ||
+        formatValue is! String ||
         assignedToMap is! Map<String, Object?>) {
       return .err(const .new('Invalid schema ministry part.'), .current);
     }
@@ -161,6 +281,16 @@ final class const SchemaMinistryPart({
       );
     }
     final duration = Duration(minutes: minutes, seconds: seconds);
+    final kindResult = MinistryAssignmentKind.fromSchemaJsonValue(kindValue);
+    if (kindResult.isErr) {
+      return .err(kindResult.err!, .current);
+    }
+    final formatResult = MinistryFormat.fromJsonValue(formatValue);
+    if (formatResult.isErr) {
+      return .err(formatResult.err!, .current);
+    }
+    final kind = kindResult.ok!;
+    final format = formatResult.ok!;
 
     final assignedTo = _parseAssignedTo(format, assignedToMap);
     if (assignedTo.isErr) {
@@ -168,7 +298,7 @@ final class const SchemaMinistryPart({
     }
 
     final allowedKeys = switch (format) {
-      'demonstration' => {
+      MinistryFormat.demonstration => {
         'title',
         'duration',
         'kind',
@@ -181,7 +311,7 @@ final class const SchemaMinistryPart({
         'mentioned_video',
         'counsel_lesson',
       },
-      'consideration' => {
+      MinistryFormat.consideration => {
         'title',
         'duration',
         'kind',
@@ -189,7 +319,7 @@ final class const SchemaMinistryPart({
         'assigned_to',
         'instructions',
       },
-      'discourse' => {
+      MinistryFormat.discourse => {
         'title',
         'duration',
         'kind',
@@ -201,7 +331,6 @@ final class const SchemaMinistryPart({
         'auxiliary_room',
         'counsel_lesson',
       },
-      _ => <String>{},
     };
     if (allowedKeys.isEmpty ||
         dartMap.keys.any((key) => !allowedKeys.contains(key))) {
@@ -210,27 +339,27 @@ final class const SchemaMinistryPart({
         .current,
       );
     }
-    if (format == 'demonstration' &&
-        (kind != 'starting_conversations' &&
-            kind != 'cultivating_interest' &&
-            kind != 'making_disciples' &&
-            kind != 'explaining_beliefs')) {
+    if (format == .demonstration &&
+        (kind != .startingAConversation &&
+            kind != .followingUp &&
+            kind != .makingDisciples &&
+            kind != .explainingYourBeliefs)) {
       return .err(const .new('Invalid demonstration kind.'), .current);
     }
-    if (format == 'demonstration' &&
-        (kind == 'starting_conversations' || kind == 'cultivating_interest') &&
+    if (format == .demonstration &&
+        (kind == .startingAConversation || kind == .followingUp) &&
         dartMap['scene'] is! String) {
       return .err(
         const .new('Scene is required for this demonstration kind.'),
         .current,
       );
     }
-    if (format == 'consideration' && (kind != 'what_would_you_say')) {
+    if (format == .consideration && kind != .whatWouldYouSay) {
       return .err(const .new('Invalid consideration kind.'), .current);
     }
-    if (format == 'discourse' &&
-        kind != 'discourse' &&
-        kind != 'explaining_beliefs') {
+    if (format == .discourse &&
+        kind != .talk &&
+        kind != .explainingYourBeliefs) {
       return .err(const .new('Invalid discourse kind.'), .current);
     }
 
@@ -251,7 +380,7 @@ final class const SchemaMinistryPart({
 
     final counselLessonValue = dartMap['counsel_lesson'];
     final hasCounselLesson = dartMap.containsKey('counsel_lesson');
-    if ((format == 'demonstration' || format == 'discourse') &&
+    if ((format == .demonstration || format == .discourse) &&
         !hasCounselLesson) {
       return .err(
         const .new('Counsel lesson is required for this ministry part.'),
@@ -344,29 +473,29 @@ final class const SchemaMinistryPart({
 }
 
 Result<SchemaMinistryAssignedTo, FormatException> _parseAssignedTo(
-  String format,
+  MinistryFormat format,
   Map<String, Object?> dartMap,
 ) {
   final presenter = dartMap['presenter'];
   final student = dartMap['student'];
   final helper = dartMap['helper'];
-  if (format == 'consideration') {
+  if (format == .consideration) {
     if (presenter is! String ||
         presenter.trim().isEmpty ||
         dartMap.keys.any((key) => key != 'presenter')) {
       return .err(const .new('Invalid consideration assigned_to.'), .current);
     }
-    return .ok(.new(presenter: Name(presenter), student: null, helper: null));
+    return .ok(ConsiderationMinistryParticipants(presenter: Name(presenter)));
   }
-  if (format == 'discourse') {
+  if (format == .discourse) {
     if (student is! String ||
         student.trim().isEmpty ||
         dartMap.keys.any((key) => key != 'student')) {
       return .err(const .new('Invalid discourse assigned_to.'), .current);
     }
-    return .ok(.new(presenter: null, student: Name(student), helper: null));
+    return .ok(DiscourseMinistryParticipants(student: Name(student)));
   }
-  if (format == 'demonstration') {
+  if (format == .demonstration) {
     if (student is! String ||
         student.trim().isEmpty ||
         helper is! String ||
@@ -375,7 +504,10 @@ Result<SchemaMinistryAssignedTo, FormatException> _parseAssignedTo(
       return .err(const .new('Invalid demonstration assigned_to.'), .current);
     }
     return .ok(
-      .new(presenter: null, student: Name(student), helper: Name(helper)),
+      DemonstrationMinistryParticipants(
+        student: Name(student),
+        helper: Name(helper),
+      ),
     );
   }
   return .err(const .new('Invalid ministry format.'), .current);

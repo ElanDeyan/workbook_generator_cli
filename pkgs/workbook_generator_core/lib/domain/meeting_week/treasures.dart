@@ -4,10 +4,9 @@ import 'package:workbook_generator_core/domain/meeting_week/source_material.dart
 import 'package:workbook_generator_core/domain/shared/name.dart';
 
 final class const TreasuresFromGodsWord({
-  required final SinglePersonAssignment speech,
+  required final TreasuresSpeech speech,
   required final SinglePersonAssignment spiritualGems,
   required final BibleReadingAssignment bibleReading,
-  final TreasuresSpeech? schemaSpeech,
   final TreasuresSpiritualGems? schemaSpiritualGems,
   final TreasuresBibleReading? schemaBibleReading,
 }) {
@@ -48,7 +47,11 @@ final class const TreasuresFromGodsWord({
       }
       return .ok(
         .new(
-          speech: speechResult.ok!,
+          speech: .new(
+            title: speechResult.ok!.title,
+            duration: speechResult.ok!.duration,
+            speaker: speechResult.ok!.name,
+          ),
           spiritualGems: gemsResult.ok!,
           bibleReading: readingResult.ok!,
         ),
@@ -111,11 +114,7 @@ final class const TreasuresFromGodsWord({
       }
       return .ok(
         .new(
-          speech: .new(
-            title: speech.title,
-            duration: speech.duration,
-            name: speech.speaker,
-          ),
+          speech: speech,
           spiritualGems: .new(
             title: 'Joias espirituais',
             duration: gems.duration,
@@ -127,7 +126,6 @@ final class const TreasuresFromGodsWord({
             reader: reading.student,
             schoolPublicationReference: null,
           ),
-          schemaSpeech: speech,
           schemaSpiritualGems: gems,
           schemaBibleReading: reading,
         ),

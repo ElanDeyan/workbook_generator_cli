@@ -8,9 +8,9 @@ void main() {
     expect(result.isErr, isFalse, reason: '${result.err}');
     final meeting = result.ok! as RegularMeetingWeek;
     expect(meeting.prayers.closing?.self, 'Closing Brother');
-    expect(meeting.applyYourselfToMinistry.schemaAssignments, hasLength(1));
+    expect(meeting.applyYourselfToMinistry.parts, hasLength(1));
     expect(
-      meeting.treasuresFromGodsWord.schemaSpeech?.speaker.self,
+      meeting.treasuresFromGodsWord.speech.speaker.self,
       'Treasures Speaker',
     );
     expect(meeting.christianLife.congregationBibleStudy.reader.self, 'Reader');

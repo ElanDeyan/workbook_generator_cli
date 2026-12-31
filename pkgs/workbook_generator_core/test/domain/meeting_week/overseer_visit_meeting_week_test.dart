@@ -16,10 +16,10 @@ void main() {
         'Circuit Overseer',
       );
       expect(
-        meeting.treasuresFromGodsWord.schemaSpeech?.speaker.self,
+        meeting.treasuresFromGodsWord.speech.speaker.self,
         'Treasures Speaker',
       );
-      expect(meeting.applyYourselfToMinistry.schemaAssignments, hasLength(1));
+      expect(meeting.applyYourselfToMinistry.parts, hasLength(1));
       expect(meeting.toShareableText(), isNot(contains('Oração final')));
     });
 

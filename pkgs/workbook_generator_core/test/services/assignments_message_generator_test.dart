@@ -8,12 +8,10 @@ void main() {
     const assignment = SchemaMinistryPart(
       title: 'Consideration',
       duration: Duration(minutes: 15),
-      kind: 'what_would_you_say',
-      format: 'consideration',
-      assignedTo: SchemaMinistryAssignedTo(
+      kind: MinistryAssignmentKind.whatWouldYouSay,
+      format: MinistryFormat.consideration,
+      assignedTo: ConsiderationMinistryParticipants(
         presenter: Name('Presenter'),
-        student: null,
-        helper: null,
       ),
       counselLesson: null,
       hasCounselLesson: false,

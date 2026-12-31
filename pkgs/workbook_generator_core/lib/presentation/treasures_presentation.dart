@@ -39,23 +39,19 @@ final class const TreasuresFromGodsWordPresenter({
       ],
     );
 
-    final schemaSpeech = _treasures.schemaSpeech;
-    final speechTitle = schemaSpeech?.title ?? _treasures.speech.title;
-    final speechDuration = schemaSpeech?.duration ?? _treasures.speech.duration;
+    final speech = _treasures.speech;
     final speechRender = pw.RichText(
       text: pw.TextSpan(
         children: [
           pw.TextSpan(
-            text: speechTitle,
+            text: speech.title,
             style: .new(color: textAccentColor, fontWeight: .bold),
           ),
           const pw.TextSpan(text: ' '),
-          pw.TextSpan(text: '(${speechDuration.inMinutes} min)'),
+          pw.TextSpan(text: '(${speech.duration.inMinutes} min)'),
           const pw.TextSpan(text: ' - '),
           pw.TextSpan(
-            text: schemaSpeech == null
-                ? '${_treasures.speech.name}'
-                : schemaSpeech.speaker.self,
+            text: speech.speaker.self,
             style: const .new(fontStyle: .italic),
           ),
         ],

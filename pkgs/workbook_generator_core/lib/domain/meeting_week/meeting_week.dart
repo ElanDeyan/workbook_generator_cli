@@ -1,9 +1,5 @@
-import 'dart:collection';
-import 'dart:io';
-
 import 'package:dey_dev_utils/result.dart';
 import 'package:dey_dev_utils/scope.dart';
-import 'package:shared_assets/shared_assets.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:workbook_generator_core/domain/meeting_week/assignments/assignment.dart';
 import 'package:workbook_generator_core/domain/meeting_week/christian_life.dart';
@@ -15,56 +11,12 @@ import 'package:workbook_generator_core/domain/meeting_week/treasures.dart';
 import 'package:workbook_generator_core/domain/shared/name.dart';
 import 'package:workbook_generator_core/protocols/assigns.dart';
 import 'package:workbook_generator_core/protocols/shareable_text.dart';
-import 'package:workbook_generator_core/services/pdf_generator.dart';
-import 'package:workbook_generator_core/services/yaml_parser_service.dart';
 import 'package:workbook_generator_core/utils/rich_text_utils.dart';
 
 part 'no_meeting_week.dart';
 part 'overseer_visit_meeting_week.dart';
 part 'programmed_meeting_week.dart';
 part 'regular_meeting_week.dart';
-
-void main(List<String> args) async {
-  const yamlParser = YamlParserService();
-
-  final result = await yamlParser.fromString(
-    File('../workbook_generator_cli/sample/november_2026_imbui.yaml')
-        .readAsStringSync(),
-  );
-  if (result.isErr) {
-    print('Error parsing YAML: ${result.err}');
-  } else {
-    final meetingWeek = result.ok!;
-
-    final parseResult = [
-      for (final map in meetingWeek) MeetingWeek.fromMap(map),
-    ];
-
-    final txtFile = File('output.txt')..createSync();
-    final pdfFile = File('output.pdf')..createSync();
-    final resultBuffer = StringBuffer();
-
-    for (final meetingWeekResult in parseResult) {
-      if (meetingWeekResult.isErr) {
-        print('Error parsing meeting week from map: ${meetingWeekResult.err}');
-      } else {
-        resultBuffer.write(
-          '-----\n${meetingWeekResult.unwrap().toShareableText(richTextKind: .whatsApp)}',
-        );
-      }
-    }
-
-    txtFile.writeAsStringSync(resultBuffer.toString());
-
-    final assets = await SharedAssets.load();
-
-    final pdf = await generatePdf(
-      meetingWeeks: parseResult.map((e) => e.ok).nonNulls.toSet(),
-      iconProvider: assets,
-    );
-    pdfFile.writeAsBytesSync(pdf);
-  }
-}
 
 final weekOfPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
