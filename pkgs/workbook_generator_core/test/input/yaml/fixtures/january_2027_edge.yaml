@@ -1,0 +1,45 @@
+- meeting_type: regular
+  week_of: "2027-01-25"
+  bible_reading: "JEREMIAS 49-50"
+  chairman: "Chairman"
+  songs:
+    opening: "Song 1"
+    middle: "Song 2"
+    closing: "Song 3"
+  prayers:
+    opening: "Opening Brother"
+    closing: "Closing Brother"
+  treasures:
+    speech:
+      title: "Treasures Speech"
+      duration: "10:00"
+      speaker: "Treasures Speaker"
+    spiritual_gems:
+      duration: "10:00"
+      presenter: "Gems Presenter"
+    bible_reading:
+      duration: "4:00"
+      student: "Bible Reader"
+  ministry:
+    - title: "Student discourse"
+      duration: "5:00"
+      kind: discourse
+      format: discourse
+      assigned_to:
+        student: "Student"
+      counsel_lesson: null
+      source_material:
+        publication_code: enjoy_life_forever
+        reference: "lesson 20 introduction and point 1"
+      instructions: "Apply material from Love People—Make Disciples lesson 11 point 3."
+  christian_life:
+    parts:
+      - title: "Christian Life Part"
+        duration: "15:00"
+        format: talk
+        presenter: "Presenter"
+    congregation_bible_study:
+      title: "Congregation Bible Study"
+      duration: "30:00"
+      conductor: "Conductor"
+      reader: "Reader"
