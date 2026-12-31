@@ -44,8 +44,51 @@ final class const ApplyYourselfToMinistryPresenter({
       children: [
         sectionTitle,
         pw.Divider(),
+        for (final assignment
+            in _applyYourselfToMinistry.schemaAssignments ??
+                const <SchemaMinistryPart>[])
+          _schemaAssignmentBuilder(assignment),
         for (final assignment in _applyYourselfToMinistry.assignments)
           _assignmentBuilder(assignment),
+      ],
+    );
+  }
+
+  pw.Widget _schemaAssignmentBuilder(SchemaMinistryPart assignment) {
+    final names = switch (assignment.assignedTo) {
+      SchemaMinistryAssignedTo(
+        :final presenter,
+        :final student,
+        :final helper,
+      ) =>
+        [
+          presenter,
+          student,
+          helper,
+        ].nonNulls.map((name) => name.self).join(' e '),
+    };
+    return pw.Column(
+      mainAxisSize: .min,
+      children: [
+        pw.RichText(
+          text: pw.TextSpan(
+            children: [
+              pw.TextSpan(
+                text: assignment.title,
+                style: .new(color: textAccentColor, fontWeight: .bold),
+              ),
+              const pw.TextSpan(text: ' '),
+              pw.TextSpan(text: '(${assignment.duration.inMinutes} min)'),
+              const pw.TextSpan(text: ' - '),
+              pw.TextSpan(
+                text: names,
+                style: const .new(fontStyle: .italic),
+              ),
+            ],
+            style: const .new(fontSize: 14),
+          ),
+        ),
+        pw.SizedBox(height: 8),
       ],
     );
   }

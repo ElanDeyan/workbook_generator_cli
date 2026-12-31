@@ -39,19 +39,23 @@ final class const TreasuresFromGodsWordPresenter({
       ],
     );
 
-    final speech = _treasures.speech;
+    final schemaSpeech = _treasures.schemaSpeech;
+    final speechTitle = schemaSpeech?.title ?? _treasures.speech.title;
+    final speechDuration = schemaSpeech?.duration ?? _treasures.speech.duration;
     final speechRender = pw.RichText(
       text: pw.TextSpan(
         children: [
           pw.TextSpan(
-            text: speech.title,
+            text: speechTitle,
             style: .new(color: textAccentColor, fontWeight: .bold),
           ),
           const pw.TextSpan(text: ' '),
-          pw.TextSpan(text: '(${speech.duration.inMinutes} min)'),
+          pw.TextSpan(text: '(${speechDuration.inMinutes} min)'),
           const pw.TextSpan(text: ' - '),
           pw.TextSpan(
-            text: '${speech.name}',
+            text: schemaSpeech == null
+                ? '${_treasures.speech.name}'
+                : schemaSpeech.speaker.self,
             style: const .new(fontStyle: .italic),
           ),
         ],
@@ -59,6 +63,7 @@ final class const TreasuresFromGodsWordPresenter({
       ),
     );
 
+    final schemaGems = _treasures.schemaSpiritualGems;
     final spiritualGems = _treasures.spiritualGems;
     final spiritualGemsRender = pw.RichText(
       text: pw.TextSpan(
@@ -71,7 +76,9 @@ final class const TreasuresFromGodsWordPresenter({
           pw.TextSpan(text: '(${spiritualGems.duration.inMinutes} min)'),
           const pw.TextSpan(text: ' - '),
           pw.TextSpan(
-            text: '${spiritualGems.name}',
+            text: schemaGems == null
+                ? '${spiritualGems.name}'
+                : schemaGems.presenter.self,
             style: const .new(fontStyle: .italic),
           ),
         ],
@@ -79,6 +86,7 @@ final class const TreasuresFromGodsWordPresenter({
       ),
     );
 
+    final schemaReading = _treasures.schemaBibleReading;
     final bibleReading = _treasures.bibleReading;
     final bibleReadingRender = pw.RichText(
       text: pw.TextSpan(
@@ -91,7 +99,9 @@ final class const TreasuresFromGodsWordPresenter({
           pw.TextSpan(text: '(${bibleReading.duration.inMinutes} min)'),
           const pw.TextSpan(text: ' - '),
           pw.TextSpan(
-            text: '${bibleReading.reader}',
+            text: schemaReading == null
+                ? '${bibleReading.reader}'
+                : schemaReading.student.self,
             style: const .new(fontStyle: .italic),
           ),
         ],

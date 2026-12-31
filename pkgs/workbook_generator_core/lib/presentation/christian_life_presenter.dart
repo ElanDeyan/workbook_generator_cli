@@ -43,9 +43,14 @@ final class const ChristianLifePresenter({
     );
 
     final lastPartRender = switch (_christianLife) {
-      OverseerVisitChristianLife(:final overseerSpeech) => _assignmentBuilder(
-        overseerSpeech,
-      ),
+      OverseerVisitChristianLife(:final circuitOverseerTalk) =>
+        _assignmentBuilder(
+          SinglePersonAssignment(
+            title: circuitOverseerTalk.title,
+            duration: circuitOverseerTalk.duration,
+            name: circuitOverseerTalk.speaker,
+          ),
+        ),
       RegularChristianLife(:final congregationStudy) => pw.RichText(
         text: pw.TextSpan(
           children: [
@@ -108,8 +113,8 @@ final class const ChristianLifePresenter({
         sectionTitle,
         pw.Divider(),
         midweekSongRender,
-        for (final assignment in _christianLife.initialParts)
-          _assignmentBuilder(assignment),
+        for (final part in _christianLife.parts)
+          _christianLifePartBuilder(part),
         ...switch (_christianLife) {
           OverseerVisitChristianLife() => [
             finalCommentsWidget,
@@ -122,6 +127,37 @@ final class const ChristianLifePresenter({
             finalCommentsWidget,
           ],
         },
+      ],
+    );
+  }
+
+  pw.Widget _christianLifePartBuilder(ChristianLifePart part) {
+    final interviewees = part.interviewees.map((name) => name.self).join(' e ');
+    return pw.Column(
+      mainAxisSize: .min,
+      children: [
+        pw.RichText(
+          text: pw.TextSpan(
+            children: [
+              pw.TextSpan(
+                text: part.title,
+                style: .new(color: textAccentColor, fontWeight: .bold),
+              ),
+              const pw.TextSpan(text: ' '),
+              pw.TextSpan(text: '(${part.duration.inMinutes} min)'),
+              const pw.TextSpan(text: ' - '),
+              pw.TextSpan(
+                text: part.presenter.self,
+                style: const .new(fontStyle: .italic),
+              ),
+              if (interviewees.isNotEmpty)
+                pw.TextSpan(text: ' | $interviewees'),
+              if (part.notes case final notes?) pw.TextSpan(text: ' | $notes'),
+            ],
+            style: const .new(fontSize: 14),
+          ),
+        ),
+        pw.SizedBox(height: 8),
       ],
     );
   }

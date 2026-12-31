@@ -175,6 +175,7 @@ Future<pw.Page> _buildPage({
         ),
       );
 
+      final closingPrayer = meetingWeek.prayers.closing;
       final lastSongAndPrayer = pw.Row(
         mainAxisSize: .min,
         children: [
@@ -187,14 +188,16 @@ Future<pw.Page> _buildPage({
                   text: meetingWeek.songs.last,
                   style: const .new(fontWeight: .bold),
                 ),
-                const pw.TextSpan(
-                  text: ' e oração final: ',
-                  style: .new(fontWeight: .bold),
-                ),
-                pw.TextSpan(
-                  text: meetingWeek.prayers.last.self,
-                  style: const .new(fontStyle: .italic),
-                ),
+                if (closingPrayer != null)
+                  const pw.TextSpan(
+                    text: ' e oração final: ',
+                    style: .new(fontWeight: .bold),
+                  ),
+                if (closingPrayer != null)
+                  pw.TextSpan(
+                    text: closingPrayer.self,
+                    style: const .new(fontStyle: .italic),
+                  ),
               ],
               style: const .new(fontSize: 12),
             ),

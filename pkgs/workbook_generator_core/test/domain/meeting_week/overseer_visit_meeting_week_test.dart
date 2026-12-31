@@ -15,14 +15,17 @@ void main() {
         meeting.christianLife.circuitOverseerTalk.speaker.self,
         'Circuit Overseer',
       );
-      expect(meeting.treasuresFromGodsWord.schemaSpeech?.speaker.self,
-          'Treasures Speaker');
+      expect(
+        meeting.treasuresFromGodsWord.schemaSpeech?.speaker.self,
+        'Treasures Speaker',
+      );
       expect(meeting.applyYourselfToMinistry.schemaAssignments, hasLength(1));
+      expect(meeting.toShareableText(), isNot(contains('Oração final')));
     });
 
     test('parses current schema with closing prayer', () {
       final map = _validVisitMap();
-      (map['prayers'] as Map<String, Object?>)['closing'] = 'Closing Brother';
+      (map['prayers']! as Map<String, Object?>)['closing'] = 'Closing Brother';
 
       final result = MeetingWeek.fromMap(map);
 
@@ -33,7 +36,7 @@ void main() {
 
     test('rejects auxiliary room during a visit', () {
       final map = _validVisitMap();
-      (((map['ministry'] as List<Object?>)[0]
+      (((map['ministry']! as List<Object?>)[0]!
               as Map<String, Object?>)['auxiliary_room'] =
           'Additional Room');
 
@@ -61,55 +64,49 @@ void main() {
 }
 
 Map<String, Object?> _validVisitMap() => {
-      'meeting_type': 'circuit_overseer_visit',
-      'week_of': '2027-02-01',
-      'bible_reading': 'JEREMIAS 26-27',
-      'chairman': 'Chairman',
-      'songs': {
-        'opening': 'Song 1',
-        'middle': 'Song 2',
-        'closing': 'Song chosen by circuit overseer',
+  'meeting_type': 'circuit_overseer_visit',
+  'week_of': '2027-02-01',
+  'bible_reading': 'JEREMIAS 26-27',
+  'chairman': 'Chairman',
+  'songs': {
+    'opening': 'Song 1',
+    'middle': 'Song 2',
+    'closing': 'Song chosen by circuit overseer',
+  },
+  'prayers': {'opening': 'Opening Brother'},
+  'treasures': {
+    'speech': {
+      'title': 'Treasures Speech',
+      'duration': '10:00',
+      'speaker': 'Treasures Speaker',
+    },
+    'spiritual_gems': {'duration': '10:00', 'presenter': 'Gems Presenter'},
+    'bible_reading': {'duration': '4:00', 'student': 'Bible Reader'},
+  },
+  'ministry': [
+    {
+      'title': 'Consideration',
+      'duration': '15:00',
+      'kind': 'what_would_you_say',
+      'format': 'consideration',
+      'assigned_to': {'presenter': 'Presenter'},
+      'instructions': 'Use the workbook',
+    },
+  ],
+  'christian_life': {
+    'parts': [
+      {
+        'title': 'Christian Life Part',
+        'duration': '15:00',
+        'format': 'talk',
+        'presenter': 'Presenter',
       },
-      'prayers': {'opening': 'Opening Brother'},
-      'treasures': {
-        'speech': {
-          'title': 'Treasures Speech',
-          'duration': '10:00',
-          'speaker': 'Treasures Speaker',
-        },
-        'spiritual_gems': {
-          'duration': '10:00',
-          'presenter': 'Gems Presenter',
-        },
-        'bible_reading': {
-          'duration': '4:00',
-          'student': 'Bible Reader',
-        },
-      },
-      'ministry': [
-        {
-          'title': 'Consideration',
-          'duration': '15:00',
-          'kind': 'what_would_you_say',
-          'format': 'consideration',
-          'assigned_to': {'presenter': 'Presenter'},
-          'instructions': 'Use the workbook',
-        },
-      ],
-      'christian_life': {
-        'parts': [
-          {
-            'title': 'Christian Life Part',
-            'duration': '15:00',
-            'format': 'talk',
-            'presenter': 'Presenter',
-          },
-        ],
-        'circuit_overseer_talk': {
-          'title': 'Service Talk',
-          'duration': '30:00',
-          'speaker': 'Circuit Overseer',
-        },
-      },
-      'workbook_url': 'https://www.jw.org/pt/',
-    };
+    ],
+    'circuit_overseer_talk': {
+      'title': 'Service Talk',
+      'duration': '30:00',
+      'speaker': 'Circuit Overseer',
+    },
+  },
+  'workbook_url': 'https://www.jw.org/pt/',
+};

@@ -29,13 +29,16 @@ final class OverseerVisitMeetingWeek({
   bool get hasMeeting => true;
 
   @override
-  List<Assignment> get assignments => [
+  List<Object> get assignments => [
     treasuresFromGodsWord.bibleReading,
-    ...applyYourselfToMinistry.assignments,
+    ...?applyYourselfToMinistry.schemaAssignments,
   ];
 
   @override
   String toShareableText({RichTextKind richTextKind = .none}) {
+    final schemaMinistryAssignments =
+        applyYourselfToMinistry.schemaAssignments ??
+        const <SchemaMinistryPart>[];
     final buffer = StringBuffer()
       ..writeln(
         'Semana de $weeksMonday (Visita do Superintendente)'.applyBoldBy(
@@ -95,16 +98,24 @@ final class OverseerVisitMeetingWeek({
       ..writeln('FAÇA SEU MELHOR NO MINISTÉRIO'.applyBoldBy(richTextKind))
       ..writeln()
       ..writeAll([
-        for (final assignment in applyYourselfToMinistry.assignments)
+        for (final assignment in schemaMinistryAssignments)
           run(() {
             final title =
                 '${assignment.title} '
                         '(${assignment.duration.inMinutes} min)'
                     .applyBoldBy(richTextKind);
-            final names = assignment.names
-                .map((name) => name.toString())
-                .join(' e ')
-                .applyItalicBy(richTextKind);
+            final names = switch (assignment.assignedTo) {
+              SchemaMinistryAssignedTo(
+                :final presenter,
+                :final student,
+                :final helper,
+              ) =>
+                [
+                  presenter,
+                  student,
+                  helper,
+                ].nonNulls.map((name) => name.toString()).join(' e '),
+            }.applyItalicBy(richTextKind);
 
             return '$title - $names';
           }),
@@ -131,12 +142,11 @@ final class OverseerVisitMeetingWeek({
       ..writeln();
 
     final overseerSpeechTitle =
-        '${christianLife.overseerSpeech.title} '
-                '(${christianLife.overseerSpeech.duration.inMinutes} min)'
+        '${christianLife.circuitOverseerTalk.title} '
+                '(${christianLife.circuitOverseerTalk.duration.inMinutes} min)'
             .applyBoldBy(richTextKind);
-    final overseerName = christianLife.overseerSpeech.name.self.applyItalicBy(
-      richTextKind,
-    );
+    final overseerName = christianLife.circuitOverseerTalk.speaker.self
+        .applyItalicBy(richTextKind);
 
     final finalCommentsTitle =
         '${finalComments.title} '
@@ -154,14 +164,14 @@ final class OverseerVisitMeetingWeek({
       ..writeln(songs[2].applyBoldBy(richTextKind))
       ..writeln();
 
-    final lastPrayerTitle = 'Oração final'.applyBoldBy(richTextKind);
-
-    final lastPrayerName = '${prayers.last}'.applyItalicBy(richTextKind);
-
-    buffer
-      ..writeln('$lastPrayerTitle - $lastPrayerName')
-      ..writeln()
-      ..writeln('$workbookLink');
+    if (prayers.closing case final closing?) {
+      final lastPrayerTitle = 'Oração final'.applyBoldBy(richTextKind);
+      final lastPrayerName = '$closing'.applyItalicBy(richTextKind);
+      buffer
+        ..writeln('$lastPrayerTitle - $lastPrayerName')
+        ..writeln();
+    }
+    buffer.writeln('$workbookLink');
 
     return buffer.toString();
   }

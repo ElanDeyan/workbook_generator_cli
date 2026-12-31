@@ -1,4 +1,5 @@
 import 'package:workbook_generator_core/domain/meeting_week/assignments/assignment.dart';
+import 'package:workbook_generator_core/domain/meeting_week/ministry.dart';
 import 'package:workbook_generator_core/utils/rich_text_utils.dart';
 
 // A sample of a message:
@@ -31,7 +32,7 @@ import 'package:workbook_generator_core/utils/rich_text_utils.dart';
 // Um forte abraço a todos!
 
 final class const AssignmentMessage({
-  required final Assignment _assignment,
+  required final Object _assignment,
   required final String _period,
   final RichTextKind _richTextKind = .whatsApp,
 }) {
@@ -42,7 +43,9 @@ final class const AssignmentMessage({
       ..writeln()
       ..writeln(_messageTitle)
       ..writeln()
-      ..writeln(_periodText);
+      ..writeln(_periodText)
+      ..writeln()
+      ..writeln(_assignmentText);
 
     return buffer.toString();
   }
@@ -50,6 +53,17 @@ final class const AssignmentMessage({
   bool get isSinglePersonAssignment => switch (_assignment) {
     MinistryAssignment() => false,
     BibleReadingAssignment() || SinglePersonAssignment() => true,
+    SchemaMinistryPart(:final assignedTo) => switch (assignedTo) {
+      SchemaMinistryAssignedTo(presenter: final presenter?) => true,
+      SchemaMinistryAssignedTo(student: final student?, helper: null) => true,
+      SchemaMinistryAssignedTo(
+        student: final student?,
+        helper: final helper?,
+      ) =>
+        false,
+      _ => false,
+    },
+    _ => throw StateError('Unsupported assignment: $_assignment'),
   };
 
   String get _greeting {
@@ -69,6 +83,21 @@ final class const AssignmentMessage({
             .applyItalicBy(_richTextKind);
 
         return 'Olá, querido irmão $formattedName!';
+      case SchemaMinistryPart(:final assignedTo):
+        final names = switch (assignedTo) {
+          SchemaMinistryAssignedTo(presenter: final presenter?) =>
+            presenter.self,
+          SchemaMinistryAssignedTo(
+            student: final student?,
+            helper: final helper?,
+          ) =>
+            [student.self, helper.self].join(' e '),
+          SchemaMinistryAssignedTo(student: final student?) => student.self,
+          _ => '',
+        };
+        return 'Olá, queridos(as) ${names.applyBoldBy(_richTextKind).applyItalicBy(_richTextKind)}!';
+      case _:
+        throw StateError('Unsupported assignment: $_assignment');
     }
   }
 
@@ -128,13 +157,61 @@ final class const AssignmentMessage({
               ministryAssignment.names.join(' e '),
             ]);
         }
-      case BibleReadingAssignment():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case SinglePersonAssignment():
-        throw StateError(
-          'Unavailable support for this assignment: $_assignment',
-        );
+      case BibleReadingAssignment(:final title, :final duration, :final reader):
+        buffer
+          ..write(title.applyBoldBy(_richTextKind))
+          ..write(' (${duration.inMinutes} min)')
+          ..writeln()
+          ..writeAll([
+            _bustInSilhouetteEmoji,
+            '${'Leitor'.applyBoldBy(_richTextKind)}:',
+            reader.self,
+          ], ' ');
+      case SinglePersonAssignment(:final title, :final duration, :final name):
+        buffer
+          ..write(title.applyBoldBy(_richTextKind))
+          ..write(' (${duration.inMinutes} min)')
+          ..writeln()
+          ..writeAll([
+            _bustInSilhouetteEmoji,
+            '${'Designado'.applyBoldBy(_richTextKind)}:',
+            name.self,
+          ], ' ');
+      case final SchemaMinistryPart assignment:
+        buffer
+          ..write(assignment.title.applyBoldBy(_richTextKind))
+          ..write(' (${assignment.duration.inMinutes} min)')
+          ..writeln();
+        if (assignment.instructions case final instructions?) {
+          buffer.writeln(instructions);
+        }
+        if (assignment.counselLesson case final lesson?) {
+          buffer.writeAll([
+            _openBookEmoji,
+            '${'Lição'.applyBoldBy(_richTextKind)}:',
+            '${lesson.publicationCode} ${lesson.reference}',
+          ], ' ');
+        }
+        final names = switch (assignment.assignedTo) {
+          SchemaMinistryAssignedTo(presenter: final presenter?) =>
+            presenter.self,
+          SchemaMinistryAssignedTo(
+            student: final student?,
+            helper: final helper?,
+          ) =>
+            [student.self, helper.self].join(' e '),
+          SchemaMinistryAssignedTo(student: final student?) => student.self,
+          _ => '',
+        };
+        buffer
+          ..writeln()
+          ..writeAll([
+            _twoPersonsInSilhouetteEmoji,
+            '${'Designados'.applyBoldBy(_richTextKind)}:',
+            names,
+          ], ' ');
+      case _:
+        throw StateError('Unsupported assignment: $_assignment');
     }
 
     return buffer.toString();
@@ -147,7 +224,7 @@ final class const AssignmentMessage({
 }
 
 String generateAssignmentsMessage({
-  required List<Assignment> assignments,
+  required List<Object> assignments,
   required String periodText,
   RichTextKind richTextKind = .none,
 }) {
