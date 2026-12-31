@@ -105,14 +105,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.3"
-  code_assets:
-    dependency: transitive
-    description:
-      name: code_assets
-      sha256: "1ef22a0be3af9370bd9481ac76db114db92bfe75d5ca2b2d7bc911764478a4d9"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.2.0"
   cognitive_complexity:
     dependency: "direct dev"
     description:
@@ -145,54 +137,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.16.2"
-  cross_file:
-    dependency: transitive
-    description:
-      name: cross_file
-      sha256: e7313bf1ca10a5ab41dea3bc634b9303c8b85324890a7f1987bb3f5883078282
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.4.1"
-  cross_file_android:
-    dependency: transitive
-    description:
-      name: cross_file_android
-      sha256: "7143b2d4451b21aef10a20a651ba99e85b6f73c17c269a23a72fa4a8c2d543dd"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
-  cross_file_darwin:
-    dependency: transitive
-    description:
-      name: cross_file_darwin
-      sha256: "2fe9c5f07b860f7b547c26ecf77c7236772f25867ddbb3757db0565408c9abd3"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.0"
-  cross_file_io:
-    dependency: transitive
-    description:
-      name: cross_file_io
-      sha256: b8d6af657ed47860d603130e2908f76c062c13b4764fd0ae3190243c55c396bc
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
-  cross_file_platform_interface:
-    dependency: transitive
-    description:
-      name: cross_file_platform_interface
-      sha256: "315d738a0a96324fcb528f457f2df0c1cf7e67f12dbc8dad02ce37643c7db093"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.0"
-  cross_file_web:
-    dependency: transitive
-    description:
-      name: cross_file_web
-      sha256: d71791db6d587e7c4312831618fa30847ecf8415108c25fef1396bae27edc698
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.1"
   crypto:
     dependency: transitive
     description:
@@ -249,16 +193,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
-  flutter:
-    dependency: transitive
-    description: flutter
-    source: sdk
-    version: "0.0.0"
-  flutter_web_plugins:
-    dependency: transitive
-    description: flutter
-    source: sdk
-    version: "0.0.0"
   frontend_server_client:
     dependency: transitive
     description:
@@ -272,14 +206,6 @@ packages:
     description:
       name: glob
       sha256: "218aeb56050c714f62a3182775320dfa04602b55074873e24e31bbd39bda96fb"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.2.0"
-  hooks:
-    dependency: transitive
-    description:
-      name: hooks
-      sha256: eaac480a35ec0814146c2c48d96aaa829e0e44a7662c88ae84c9edf4bc35651f
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
@@ -347,14 +273,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
-  listen:
-    dependency: transitive
-    description:
-      name: listen
-      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.1"
   logging:
     dependency: transitive
     description:
@@ -371,14 +289,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.12.20"
-  material_color_utilities:
-    dependency: transitive
-    description:
-      name: material_color_utilities
-      sha256: "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.13.0"
   meta:
     dependency: transitive
     description:
@@ -403,14 +313,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.8.1"
-  objective_c:
-    dependency: transitive
-    description:
-      name: objective_c
-      sha256: c965d264fd4b0b4dd402dce9d049b70656bf98d3ca108b9bc55d2544ceadbe5e
-      url: "https://pub.dev"
-    source: hosted
-    version: "9.6.4"
   package_config:
     dependency: transitive
     description:
@@ -491,14 +393,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
-  record_use:
-    dependency: transitive
-    description:
-      name: record_use
-      sha256: "1cb8564af8d43b464294411db9217f5ec04891c6f22ee2c32d73ae05e88a6bd2"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.1"
   shelf:
     dependency: transitive
     description:
@@ -539,11 +433,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
-  sky_engine:
-    dependency: transitive
-    description: flutter
-    source: sdk
-    version: "0.0.0"
   source_map_stack_trace:
     dependency: transitive
     description:
@@ -738,4 +627,3 @@ packages:
     version: "3.1.4"
 sdks:
   dart: ">=3.14.0 <4.0.0"
-  flutter: ">=3.44.0"
