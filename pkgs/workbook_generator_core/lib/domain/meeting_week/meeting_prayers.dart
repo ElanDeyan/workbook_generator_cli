@@ -10,6 +10,12 @@ final class const MeetingPrayers({
   static Result<MeetingPrayers, FormatException> tryParse(
     Map<String, dynamic> dartMap,
   ) {
+    if (dartMap.keys.any((key) => key != 'opening' && key != 'closing')) {
+      return .err(
+        const .new('MeetingPrayers contains unsupported keys.'),
+        .current,
+      );
+    }
     final opening = dartMap['opening'];
     if (opening is! String || opening.trim().isEmpty) {
       return .err(

@@ -1,5 +1,6 @@
 import 'package:args/command_runner.dart';
 import 'package:workbook_generator_cli/commands/generate_runner.dart';
+import 'package:workbook_generator_cli/commands/messages_runner.dart';
 import 'package:workbook_generator_cli/commands/new_runner.dart';
 
 final class MainCommandRunner() extends CommandRunner<void> {
@@ -11,5 +12,6 @@ final class MainCommandRunner() extends CommandRunner<void> {
       ) {
     addCommand(NewCommand());
     addCommand(GenerateCommand());
+    addCommand(MessagesCommand());
   }
 }

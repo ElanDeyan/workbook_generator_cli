@@ -14,7 +14,7 @@ extension type FontFileBytes(Uint8List bytes) {
 }
 
 Future<Uint8List> generatePdf({
-  required Set<MeetingWeek> meetingWeeks,
+  required Iterable<MeetingWeek> meetingWeeks,
   required IconProvider iconProvider,
   FontFileBytes? fontFileBytes,
 }) async {

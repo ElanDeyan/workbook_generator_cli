@@ -54,13 +54,9 @@ final class const AssignmentMessage({
     MinistryAssignment() => false,
     BibleReadingAssignment() || SinglePersonAssignment() => true,
     SchemaMinistryPart(:final assignedTo) => switch (assignedTo) {
-      SchemaMinistryAssignedTo(presenter: final presenter?) => true,
-      SchemaMinistryAssignedTo(student: final student?, helper: null) => true,
-      SchemaMinistryAssignedTo(
-        student: final student?,
-        helper: final helper?,
-      ) =>
-        false,
+      SchemaMinistryAssignedTo(presenter: final _?) => true,
+      SchemaMinistryAssignedTo(student: final _?, helper: null) => true,
+      SchemaMinistryAssignedTo(student: final _?, helper: final _?) => false,
       _ => false,
     },
     _ => throw StateError('Unsupported assignment: $_assignment'),

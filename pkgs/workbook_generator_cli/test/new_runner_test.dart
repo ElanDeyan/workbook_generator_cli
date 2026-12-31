@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:args/command_runner.dart';
 import 'package:test/test.dart';
 import 'package:workbook_generator_cli/commands/new_runner.dart';
+import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
+import 'package:workbook_generator_core/services/yaml_parser_service.dart';
 
 void main() {
   group('NewCommand', () {
@@ -20,6 +22,23 @@ void main() {
       final fileContent = await File(targetPath).readAsString();
       expect(fileContent, startsWith(_defaultFileData));
     });
+
+    test(
+      'generated template parses as current-schema regular meeting',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp('jwb_new_');
+        addTearDown(() => tempDir.delete(recursive: true));
+        final target = File('${tempDir.path}/workbook.yaml');
+        await _runNew(target.path, command: NewCommand());
+
+        const parser = YamlParserService();
+        final parsed = await parser.fromString(target.readAsStringSync());
+        expect(parsed.isErr, isFalse, reason: '${parsed.err}');
+        final meeting = MeetingWeek.fromMap(parsed.ok!.single);
+        expect(meeting.isErr, isFalse, reason: '${meeting.err}');
+        expect(meeting.ok, isA<RegularMeetingWeek>());
+      },
+    );
 
     test(
       'creates missing parent directories and appends yaml extension',

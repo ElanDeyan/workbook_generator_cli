@@ -47,12 +47,54 @@ final class NewCommand extends Command<void> {
   bool get takesArguments => false;
 
   String get _defaultFileData {
-    final buffer = StringBuffer()
-      ..writeln(
-        '# yaml-language-server: '
-        r'$schema=https://raw.githubusercontent.com/ElanDeyan'
-        '/workbook_generator_cli/main/data/workbook_schema.json',
-      );
+    final buffer =
+        (StringBuffer()..writeln(
+            '# yaml-language-server: '
+            r'$schema=https://raw.githubusercontent.com/ElanDeyan'
+            '/workbook_generator_cli/main/data/workbook_schema.json',
+          ))
+          ..writeln('- meeting_type: regular')
+          ..writeln('  week_of: "2027-02-01"')
+          ..writeln('  bible_reading: "JEREMIAS 26-27"')
+          ..writeln('  chairman: "Nome do presidente"')
+          ..writeln('  songs:')
+          ..writeln('    opening: "Cântico 1"')
+          ..writeln('    middle: "Cântico 2"')
+          ..writeln('    closing: "Cântico 3"')
+          ..writeln('  prayers:')
+          ..writeln('    opening: "Nome do irmão"')
+          ..writeln('    closing: "Nome do irmão"')
+          ..writeln('  treasures:')
+          ..writeln('    speech:')
+          ..writeln('      title: "Tema"')
+          ..writeln('      duration: "10:00"')
+          ..writeln('      speaker: "Nome do orador"')
+          ..writeln('    spiritual_gems:')
+          ..writeln('      duration: "10:00"')
+          ..writeln('      presenter: "Nome do apresentador"')
+          ..writeln('    bible_reading:')
+          ..writeln('      duration: "4:00"')
+          ..writeln('      student: "Nome do estudante"')
+          ..writeln('  ministry:')
+          ..writeln('    - title: "Tema da consideração"')
+          ..writeln('      duration: "15:00"')
+          ..writeln('      kind: what_would_you_say')
+          ..writeln('      format: consideration')
+          ..writeln('      assigned_to:')
+          ..writeln('        presenter: "Nome do apresentador"')
+          ..writeln('      instructions: "Use o material da apostila."')
+          ..writeln('  christian_life:')
+          ..writeln('    parts:')
+          ..writeln('      - title: "Tema da parte"')
+          ..writeln('        duration: "15:00"')
+          ..writeln('        format: talk')
+          ..writeln('        presenter: "Nome do apresentador"')
+          ..writeln('    congregation_bible_study:')
+          ..writeln('      title: "Estudo Bíblico de Congregação"')
+          ..writeln('      duration: "30:00"')
+          ..writeln('      conductor: "Nome do dirigente"')
+          ..writeln('      reader: "Nome do leitor"')
+          ..writeln('  workbook_url: "https://www.jw.org/pt/"');
 
     return buffer.toString();
   }
@@ -119,7 +161,7 @@ final class NewCommand extends Command<void> {
       if (created) {
         await file.delete();
       }
-      return Err(error);
+      return Err<File, FileSystemException>(error, .current);
     }
   }
 
@@ -135,7 +177,7 @@ final class NewCommand extends Command<void> {
       final replacedFile = await temporaryFile.rename(file.path);
       return Ok(replacedFile);
     } on FileSystemException catch (error) {
-      return Err(error);
+      return Err<File, FileSystemException>(error, .current);
     } finally {
       if (temporaryDirectory != null && temporaryDirectory.existsSync()) {
         await temporaryDirectory.delete(recursive: true);
@@ -163,7 +205,9 @@ final class NewCommand extends Command<void> {
   ) async {
     if (!_askToReplace(file)) {
       stdout.writeln('File kept as it stands.');
-      return const .ok(.untouched);
+      return const Ok<NewCommandOkResult, FileSystemException>(
+        NewCommandOkResult.untouched,
+      );
     }
 
     stdout.writeln('Trying to replace file...');
@@ -171,7 +215,7 @@ final class NewCommand extends Command<void> {
     return switch (replaceResult) {
       Ok(:final value) => _success(
         'File replaced successfully at ${value.path}',
-        .replaced,
+        NewCommandOkResult.replaced,
       ),
       Err(:final error) => _failure(
         'Something went wrong when replacing file...',
@@ -196,7 +240,7 @@ final class NewCommand extends Command<void> {
       ..writeln(message)
       ..writeln(error);
     exitCode = 1;
-    return .err(error);
+    return Err<NewCommandOkResult, FileSystemException>(error, .current);
   }
 
   @override
@@ -225,7 +269,7 @@ final class NewCommand extends Command<void> {
         case Ok(:final value):
           return _success(
             'File successfully created at ${value.path}',
-            .created,
+            NewCommandOkResult.created,
           );
         case Err(:final error):
           final fileType = FileSystemEntity.typeSync(

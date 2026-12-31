@@ -29,13 +29,16 @@ final class const RegularMeetingWeek({
   bool get hasMeeting => true;
 
   @override
-  List<Assignment> get assignments => [
+  List<Object> get assignments => [
     treasuresFromGodsWord.bibleReading,
-    ...applyYourselfToMinistry.assignments,
+    ...?applyYourselfToMinistry.schemaAssignments,
   ];
 
   @override
   String toShareableText({RichTextKind richTextKind = .none}) {
+    final schemaMinistryAssignments =
+        applyYourselfToMinistry.schemaAssignments ??
+        const <SchemaMinistryPart>[];
     final buffer = StringBuffer()
       ..writeln('Semana de $weeksMonday'.applyBoldBy(richTextKind))
       ..writeln()
@@ -91,16 +94,24 @@ final class const RegularMeetingWeek({
       ..writeln('FAÇA SEU MELHOR NO MINISTÉRIO'.applyBoldBy(richTextKind))
       ..writeln()
       ..writeAll([
-        for (final assignment in applyYourselfToMinistry.assignments)
+        for (final assignment in schemaMinistryAssignments)
           run(() {
             final title =
                 '${assignment.title} '
                         '(${assignment.duration.inMinutes} min)'
                     .applyBoldBy(richTextKind);
-            final names = assignment.names
-                .map((name) => name.toString())
-                .join(' e ')
-                .applyItalicBy(richTextKind);
+            final names = switch (assignment.assignedTo) {
+              SchemaMinistryAssignedTo(
+                :final presenter,
+                :final student,
+                :final helper,
+              ) =>
+                [
+                  presenter,
+                  student,
+                  helper,
+                ].nonNulls.map((name) => name.toString()).join(' e '),
+            }.applyItalicBy(richTextKind);
 
             return '$title - $names';
           }),
@@ -182,6 +193,31 @@ final class const RegularMeetingWeek({
   static Result<RegularMeetingWeek, FormatException> fromMap(
     Map<String, Object?> dartMap,
   ) {
+    const requiredKeys = {
+      'meeting_type',
+      'week_of',
+      'bible_reading',
+      'chairman',
+      'songs',
+      'prayers',
+      'treasures',
+      'ministry',
+      'christian_life',
+    };
+    if (dartMap.keys.any(
+      (key) => !requiredKeys.contains(key) && key != 'workbook_url',
+    )) {
+      return .err(
+        const .new('Regular meeting contains unsupported keys.'),
+        .current,
+      );
+    }
+    if (requiredKeys.any((key) => !dartMap.containsKey(key))) {
+      return .err(
+        const .new('Regular meeting is missing required keys.'),
+        .current,
+      );
+    }
     if (dartMap case {
       'meeting_type': 'regular',
       'week_of': final String weekOfString,
@@ -193,8 +229,12 @@ final class const RegularMeetingWeek({
       'ministry': final List<Object?> ministryMap,
       'christian_life': final Map<String, Object?> christianLifeMap,
     }) {
-      final weekOf = DateTime.tryParse(weekOfString)
-          ?.let((date) => tz.TZDateTime.from(date, tz.UTC));
+      final parsedDate = DateTime.tryParse(weekOfString);
+      final weekOf =
+          RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(weekOfString) &&
+              parsedDate != null
+          ? tz.TZDateTime.from(parsedDate, tz.UTC)
+          : null;
       if (weekOf == null) {
         return .err(
           FormatException('Invalid week_of value: $weekOfString'),
@@ -204,6 +244,9 @@ final class const RegularMeetingWeek({
 
       if (chairmanName.trim().isEmpty) {
         return .err(const .new('Chairman name cannot be empty.'), .current);
+      }
+      if (bibleReading.trim().isEmpty) {
+        return .err(const .new('Bible reading cannot be empty.'), .current);
       }
 
       final chairman = Name(chairmanName);
@@ -226,7 +269,7 @@ final class const RegularMeetingWeek({
         );
       }
 
-      final treasuresResult = TreasuresFromGodsWord.fromMap(treasuresMap);
+      final treasuresResult = TreasuresFromGodsWord.fromSchemaMap(treasuresMap);
       if (treasuresResult.isErr) {
         return .err(
           FormatException(
@@ -236,9 +279,7 @@ final class const RegularMeetingWeek({
         );
       }
 
-      final ministryResult = ApplyYourselfToMinistry.fromMap(
-        ministryMap.whereType<Map<String, Object?>>().toList(),
-      );
+      final ministryResult = ApplyYourselfToMinistry.fromSchemaMap(ministryMap);
       if (ministryResult.isErr) {
         return .err(
           FormatException(
@@ -260,29 +301,18 @@ final class const RegularMeetingWeek({
         );
       }
 
-      final linkResult = dartMap['workbook_url']?.let((value) {
-        if (value is String) {
-          return value
-                  .trim()
-                  .takeIfLazy((self) => self.isNotEmpty)
-                  ?.let(Uri.tryParse)
-                  ?.let(Ok<Uri, FormatException>.new) ??
-              Err<Uri, FormatException>(
-                FormatException('Invalid workbook_url: $value'),
-                .current,
-              );
-        }
-
-        return Err<Uri, FormatException>(
-          const FormatException('workbook_url must be a string.'),
+      final linkValue = dartMap['workbook_url'];
+      final uriResult = linkValue == null
+          ? null
+          : linkValue is String
+          ? Uri.tryParse(linkValue)
+          : null;
+      if (dartMap.containsKey('workbook_url') &&
+          (linkValue == null || (uriResult == null || !uriResult.isAbsolute))) {
+        return .err(
+          FormatException('Invalid workbook_url: $linkValue'),
           .current,
         );
-      });
-      if (linkResult case Err<Uri, FormatException>(
-        :final error,
-        :final stackTrace,
-      )) {
-        return .err(error, stackTrace);
       }
 
       return .ok(
@@ -295,7 +325,7 @@ final class const RegularMeetingWeek({
           treasuresFromGodsWord: treasuresResult.unwrap(),
           applyYourselfToMinistry: ministryResult.unwrap(),
           christianLife: christianLifeResult.unwrap(),
-          workbookLink: linkResult?.unwrap(),
+          workbookLink: uriResult,
         ),
       );
     }

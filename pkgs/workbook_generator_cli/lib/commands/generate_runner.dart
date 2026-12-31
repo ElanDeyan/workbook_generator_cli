@@ -92,7 +92,10 @@ final class GenerateCommand() extends Command<void> {
     );
 
     if (inputFilePath == null || !inputFilePath.existsSync()) {
-      return .err(.new('Input file does not exist: $inputFilePath'));
+      return .err(
+        Exception('Input file does not exist: $inputFilePath'),
+        .current,
+      );
     }
 
     final formatOption = argResults
@@ -101,7 +104,7 @@ final class GenerateCommand() extends Command<void> {
         .let(_GenerateFormat.fromString);
 
     if (formatOption == null) {
-      return .err(.new('Invalid format option provided.'));
+      return .err(Exception('Invalid format option provided.'), .current);
     }
 
     final outputOption = argResults?.option('output')?.trim().let(File.new);
@@ -120,7 +123,7 @@ final class GenerateCommand() extends Command<void> {
     );
 
     if (parsedWorkbookResult.isErr) {
-      return .err(parsedWorkbookResult.err!);
+      return .err(parsedWorkbookResult.err!, .current);
     }
 
     final workbook = parsedWorkbookResult.ok!;
@@ -135,7 +138,7 @@ final class GenerateCommand() extends Command<void> {
           .map((result) => result.err)
           .join('\n');
 
-      return .err(.new('Error parsing meeting weeks:\n$errors'));
+      return .err(Exception('Error parsing meeting weeks:\n$errors'), .current);
     }
 
     final meetingWeeks = meetingWeekResults
@@ -143,7 +146,10 @@ final class GenerateCommand() extends Command<void> {
         .toList();
 
     if (meetingWeeks.isEmpty) {
-      return .err(.new('No valid meeting weeks found in the input file.'));
+      return .err(
+        Exception('No valid meeting weeks found in the input file.'),
+        .current,
+      );
     }
 
     assert(
@@ -160,14 +166,17 @@ final class GenerateCommand() extends Command<void> {
                 .takeIfLazy((value) => value.existsSync());
 
         if (outputFilePath == null) {
-          return .err(.new('Output file path is not specified.'));
+          return .err(
+            Exception('Output file path is not specified.'),
+            .current,
+          );
         }
 
         switch (formatOption) {
           case .pdf:
             final sharedAssets = await SharedAssets.load();
             final bytes = await generatePdf(
-              meetingWeeks: meetingWeeks.toSet(),
+              meetingWeeks: meetingWeeks,
               iconProvider: sharedAssets,
               fontFileBytes: sharedAssets.fontFileBytes,
             );
@@ -190,7 +199,10 @@ final class GenerateCommand() extends Command<void> {
         }
       case .stdout:
         if (formatOption == .pdf) {
-          return .err(.new('PDF output cannot be sent to stdout.'));
+          return .err(
+            Exception('PDF output cannot be sent to stdout.'),
+            .current,
+          );
         }
 
         final content = meetingWeeks
