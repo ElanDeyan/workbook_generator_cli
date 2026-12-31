@@ -47,6 +47,7 @@ final class NewCommand extends Command<void> {
   bool get takesArguments => false;
 
   String get _defaultFileData {
+    final weekOf = _nextMonday(_clock());
     final buffer =
         (StringBuffer()..writeln(
             '# yaml-language-server: '
@@ -54,7 +55,8 @@ final class NewCommand extends Command<void> {
             '/workbook_generator_cli/main/data/workbook_schema.json',
           ))
           ..writeln('- meeting_type: regular')
-          ..writeln('  week_of: "2027-02-01"')
+          ..writeln('  # week_of must be the Monday of this meeting week.')
+          ..writeln('  week_of: "${_formatDate(weekOf)}"')
           ..writeln('  bible_reading: "JEREMIAS 26-27"')
           ..writeln('  chairman: "Nome do presidente"')
           ..writeln('  songs:')
@@ -76,6 +78,14 @@ final class NewCommand extends Command<void> {
           ..writeln('      duration: "4:00"')
           ..writeln('      student: "Nome do estudante"')
           ..writeln('  ministry:')
+          ..writeln(
+            '    # For student assignments, source_material is the material '
+            'discussed or demonstrated.',
+          )
+          ..writeln(
+            '    # counsel_lesson is a separately designated lesson; null '
+            'means none is designated.',
+          )
           ..writeln('    - title: "Tema da consideração"')
           ..writeln('      duration: "15:00"')
           ..writeln('      kind: what_would_you_say')
@@ -98,6 +108,17 @@ final class NewCommand extends Command<void> {
 
     return buffer.toString();
   }
+
+  static DateTime _nextMonday(DateTime clock) {
+    final date = DateTime(clock.year, clock.month, clock.day);
+    final daysUntilMonday = (DateTime.monday - date.weekday + 7) % 7;
+    return date.add(Duration(days: daysUntilMonday));
+  }
+
+  static String _formatDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   String _resolveLocale() {
     final explicitLocale = argResults?.option(_localeOptionName);

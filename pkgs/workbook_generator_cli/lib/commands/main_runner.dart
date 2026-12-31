@@ -7,7 +7,7 @@ final class MainCommandRunner() extends CommandRunner<void> {
   this
     : super(
         'jwb',
-        "A CLI for generate Jehovah's Witnesses' "
+        "A CLI for generating Jehovah's Witnesses' "
             'meeting workbook from a .yaml source file.',
       ) {
     addCommand(NewCommand());

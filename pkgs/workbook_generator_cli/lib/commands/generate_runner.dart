@@ -62,7 +62,7 @@ final class GenerateCommand() extends Command<void> {
 
   @override
   String get description =>
-      "Generate Jehovah's Witnesses' meeting workbook "
+      "Generate a Jehovah's Witnesses' meeting workbook "
       'from a .yaml source file.';
 
   @override
@@ -80,7 +80,8 @@ final class GenerateCommand() extends Command<void> {
 
     if (result.isErr) {
       stderr.writeln('Error: ${result.err}');
-      exit(1);
+      exitCode = 1;
+      return;
     }
   }
 

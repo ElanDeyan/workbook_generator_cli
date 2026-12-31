@@ -78,7 +78,8 @@ final class MessagesCommand() extends Command<void> {
     final result = await generateMessages();
     if (result.isErr) {
       stderr.writeln('Error: ${result.err}');
-      exit(1);
+      exitCode = 1;
+      return;
     }
   }
 

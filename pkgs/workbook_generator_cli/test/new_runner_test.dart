@@ -117,6 +117,10 @@ void main() {
         );
 
         expect(File('January_2024.yaml').existsSync(), isTrue);
+        expect(
+          await File('January_2024.yaml').readAsString(),
+          contains('week_of: "2024-01-08"'),
+        );
         await File('January_2024.yaml').delete();
 
         await _runNew(
@@ -128,6 +132,19 @@ void main() {
         expect(File('January_2024.yaml').existsSync(), isTrue);
       },
     );
+
+    test('uses the current Monday when the injected clock is Monday', () async {
+      final tempDir = await Directory.systemTemp.createTemp('jwb_new_');
+      addTearDown(() => tempDir.delete(recursive: true));
+      final target = File('${tempDir.path}/workbook.yaml');
+
+      await _runNew(
+        target.path,
+        command: NewCommand(clock: () => DateTime(2027, 2)),
+      );
+
+      expect(await target.readAsString(), contains('week_of: "2027-02-01"'));
+    });
   });
 }
 
