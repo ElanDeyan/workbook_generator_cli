@@ -1,13 +1,11 @@
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:args/command_runner.dart';
 import 'package:dey_dev_utils/result.dart';
 import 'package:dey_dev_utils/scope.dart';
 import 'package:shared_assets/shared_assets.dart';
-import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
+import 'package:workbook_generator_core/input/yaml/workbook_parser.dart';
 import 'package:workbook_generator_core/services/pdf_generator.dart';
-import 'package:workbook_generator_core/services/yaml_parser_service.dart';
 
 enum _GenerateFormat {
   pdf,
@@ -117,40 +115,15 @@ final class GenerateCommand() extends Command<void> {
       (final _?, .whatsapp) => _OutputPlace.stdout,
     };
 
-    const yamlParserService = YamlParserService();
-    final parsedWorkbookResult = await Isolate.run(
-      () => yamlParserService.fromString(inputFilePath.readAsStringSync()),
+    final parsedWorkbookResult = await parseWorkbook(
+      inputFilePath.readAsStringSync(),
     );
 
     if (parsedWorkbookResult.isErr) {
       return .err(parsedWorkbookResult.err!, .current);
     }
 
-    final workbook = parsedWorkbookResult.ok!;
-
-    final meetingWeekResults = await Isolate.run(
-      () => [for (final map in workbook) MeetingWeek.fromMap(map)],
-    );
-
-    if (meetingWeekResults.any((result) => result.isErr)) {
-      final errors = meetingWeekResults
-          .where((result) => result.isErr)
-          .map((result) => result.err)
-          .join('\n');
-
-      return .err(Exception('Error parsing meeting weeks:\n$errors'), .current);
-    }
-
-    final meetingWeeks = meetingWeekResults
-        .map((result) => result.ok!)
-        .toList();
-
-    if (meetingWeeks.isEmpty) {
-      return .err(
-        Exception('No valid meeting weeks found in the input file.'),
-        .current,
-      );
-    }
+    final meetingWeeks = parsedWorkbookResult.ok!.meetingWeeks;
 
     assert(
       !(outputPlace == .stdout && formatOption == .pdf),

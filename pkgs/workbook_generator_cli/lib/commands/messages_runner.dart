@@ -7,8 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:workbook_generator_core/domain/meeting_week/assignments/assignment.dart';
 import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
 import 'package:workbook_generator_core/domain/meeting_week/ministry.dart';
+import 'package:workbook_generator_core/input/yaml/workbook_parser.dart';
 import 'package:workbook_generator_core/services/assignments_message_generator.dart';
-import 'package:workbook_generator_core/services/yaml_parser_service.dart';
 import 'package:workbook_generator_core/utils/rich_text_utils.dart';
 
 enum _MessageFormat {
@@ -108,30 +108,17 @@ final class MessagesCommand() extends Command<void> {
     final format = _MessageFormat.fromString(
       argResults?.option('format') ?? 'whatsapp',
     );
-    const parser = YamlParserService();
-    final parsed = await parser.fromString(inputFile.readAsStringSync());
+    final parsed = await parseWorkbook(inputFile.readAsStringSync());
     if (parsed.isErr) {
       return .err(parsed.err!, .current);
     }
-    final meetingResults = parsed.ok!.map(MeetingWeek.fromMap).toList();
-    if (meetingResults.any((result) => result.isErr)) {
-      return .err(
-        Exception(
-          meetingResults
-              .where((result) => result.isErr)
-              .map((result) => result.err)
-              .join('\n'),
-        ),
-        .current,
-      );
-    }
+    final workbook = parsed.ok!;
     final locale =
         Platform.localeName.split('.').firstOrNull ?? Platform.localeName;
     await initializeDateFormatting(locale);
     final entries = <_AssignmentEntry>[];
     var documentIndex = 0;
-    for (final meetingResult in meetingResults) {
-      final week = meetingResult.ok!;
+    for (final week in workbook.meetingWeeks) {
       var assignmentIndex = 0;
       for (final assignment in week.assignments) {
         assignmentIndex++;

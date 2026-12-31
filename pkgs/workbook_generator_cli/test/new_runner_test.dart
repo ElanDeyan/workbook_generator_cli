@@ -4,7 +4,7 @@ import 'package:args/command_runner.dart';
 import 'package:test/test.dart';
 import 'package:workbook_generator_cli/commands/new_runner.dart';
 import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
-import 'package:workbook_generator_core/services/yaml_parser_service.dart';
+import 'package:workbook_generator_core/input/yaml/workbook_parser.dart';
 
 void main() {
   group('NewCommand', () {
@@ -31,12 +31,12 @@ void main() {
         final target = File('${tempDir.path}/workbook.yaml');
         await _runNew(target.path, command: NewCommand());
 
-        const parser = YamlParserService();
-        final parsed = await parser.fromString(target.readAsStringSync());
+        final parsed = await parseWorkbook(target.readAsStringSync());
         expect(parsed.isErr, isFalse, reason: '${parsed.err}');
-        final meeting = MeetingWeek.fromMap(parsed.ok!.single);
-        expect(meeting.isErr, isFalse, reason: '${meeting.err}');
-        expect(meeting.ok, isA<RegularMeetingWeek>());
+        expect(
+          parsed.ok!.meetingWeeks.single,
+          isA<RegularMeetingWeek>(),
+        );
       },
     );
 

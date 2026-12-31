@@ -3,6 +3,12 @@
 .dart_tool/
 data/schema.yaml
 input/
+!pkgs/workbook_generator_core/lib/input/
+!pkgs/workbook_generator_core/lib/input/yaml/
+!pkgs/workbook_generator_core/lib/input/yaml/*.dart
+!pkgs/workbook_generator_core/test/input/
+!pkgs/workbook_generator_core/test/input/yaml/
+!pkgs/workbook_generator_core/test/input/yaml/*.dart
 
 # AI
 .agents
