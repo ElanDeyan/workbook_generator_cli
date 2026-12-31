@@ -759,7 +759,8 @@
           "type": "string",
           "enum": [
             "assembly_or_convention",
-            "memorial_week"
+            "memorial_week",
+            "other"
           ]
         },
         "bible_reading": {

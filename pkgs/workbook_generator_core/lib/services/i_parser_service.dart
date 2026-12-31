@@ -1,7 +1,6 @@
 import 'package:dey_dev_utils/result.dart';
+import 'package:workbook_generator_core/domain/meeting_week/workbook.dart';
 
 abstract interface class const ParserService() {
-  FutureResult<List<Map<String, Object?>>, FormatException> fromString(
-    String rawString,
-  );
+  Future<Result<Workbook, FormatException>> fromString(String rawString);
 }

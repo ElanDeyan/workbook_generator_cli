@@ -1,18 +1,30 @@
 part of 'meeting_week.dart';
 
 final class const RegularMeetingWeek({
-  required super.link,
-  required super.weekRange,
+  required super.workbookLink,
+  required super.weekOf,
   required super.bibleReading,
   required super.songs,
   required super.prayers,
   required super.chairman,
-  required super.initialComments,
   required super.treasuresFromGodsWord,
   required super.applyYourselfToMinistry,
-  required super.finalComments,
   required super.christianLife,
 }) extends ProgrammedMeetingWeek<RegularChristianLife> {
+  @override
+  SinglePersonAssignment get initialComments => .new(
+    duration: const .new(minutes: 1),
+    title: 'Comentários iniciais',
+    name: chairman,
+  );
+
+  @override
+  SinglePersonAssignment get finalComments => .new(
+    title: 'Comentários finais',
+    duration: const .new(minutes: 3),
+    name: chairman,
+  );
+
   @override
   bool get hasMeeting => true;
 
@@ -25,11 +37,11 @@ final class const RegularMeetingWeek({
   @override
   String toShareableText({RichTextKind richTextKind = .none}) {
     final buffer = StringBuffer()
-      ..writeln('Semana de $weekRange'.applyBoldBy(richTextKind))
+      ..writeln('Semana de $weeksMonday'.applyBoldBy(richTextKind))
       ..writeln()
       ..writeln(bibleReading.applyBoldBy(richTextKind))
       ..writeln()
-      ..writeln(songs.first.applyBoldBy(richTextKind))
+      ..writeln(songs.opening.applyBoldBy(richTextKind))
       ..writeln();
     final chairmanTitle =
         'Presidente e ${initialComments.title} '
@@ -97,7 +109,7 @@ final class const RegularMeetingWeek({
       ..writeln()
       ..writeln('NOSSA VIDA CRISTÃ'.applyBoldBy(richTextKind))
       ..writeln()
-      ..writeln(songs[1].applyBoldBy(richTextKind))
+      ..writeln(songs.middle.applyBoldBy(richTextKind))
       ..writeln()
       ..writeAll([
         for (final part in christianLife.initialParts)
@@ -141,24 +153,24 @@ final class const RegularMeetingWeek({
     buffer
       ..writeln('$finalCommentsTitle - $finalCommentsName')
       ..writeln()
-      ..writeln(songs[2].applyBoldBy(richTextKind))
+      ..writeln(songs.closing.applyBoldBy(richTextKind))
       ..writeln();
 
     final lastPrayerTitle = 'Oração final'.applyBoldBy(richTextKind);
 
-    final lastPrayerName = '${prayers.last}'.applyItalicBy(richTextKind);
+    final lastPrayerName = '${prayers.closing}'.applyItalicBy(richTextKind);
 
     buffer
       ..writeln('$lastPrayerTitle - $lastPrayerName')
       ..writeln()
-      ..writeln('$link');
+      ..writeln('$workbookLink');
 
     return buffer.toString();
   }
 
   @override
   String toString() {
-    return 'RegularMeetingWeek(weekRange: $weekRange, '
+    return 'RegularMeetingWeek(weekRange: $weeksMonday, '
         'bibleReading: $bibleReading, songs: $songs, '
         'prayers: $prayers, chairman: $chairman, '
         'initialComments: $initialComments, '
@@ -171,29 +183,46 @@ final class const RegularMeetingWeek({
     Map<String, Object?> dartMap,
   ) {
     if (dartMap case {
-      'kind': 'normal',
-      'week': final String weekRange,
+      'meeting_type': 'regular',
+      'week_of': final String weekOfString,
       'bible_reading': final String bibleReading,
-      'songs': final List<Object?> songsList,
-      'prayers': final List<Object?> prayersList,
       'chairman': final String chairmanName,
-      'initial_comments': final Map<String, Object?> initialCommentsMap,
+      'songs': final Map<String, Object?> songsMap,
+      'prayers': final Map<String, Object?> prayersMap,
       'treasures': final Map<String, Object?> treasuresMap,
       'ministry': final List<Object?> ministryMap,
       'christian_life': final Map<String, Object?> christianLifeMap,
-      'final_comments': final Map<String, Object?> finalCommentsMap,
-      'link': final String link,
     }) {
+      final weekOf = DateTime.tryParse(weekOfString)
+          ?.let((date) => tz.TZDateTime.from(date, tz.UTC));
+      if (weekOf == null) {
+        return .err(
+          FormatException('Invalid week_of value: $weekOfString'),
+          .current,
+        );
+      }
+
+      if (chairmanName.trim().isEmpty) {
+        return .err(const .new('Chairman name cannot be empty.'), .current);
+      }
+
       final chairman = Name(chairmanName);
 
-      final initialCommentsResult = SinglePersonAssignment.fromMap(
-        initialCommentsMap,
-      );
-      if (initialCommentsResult.isErr) {
+      final prayersResult = MeetingPrayers.tryParse(prayersMap);
+      if (prayersResult.isErr) {
         return .err(
           FormatException(
-            'Error parsing initial comments assignment: ${initialCommentsResult.err}',
+            'Error parsing meeting prayers: ${prayersResult.err}',
           ),
+          .current,
+        );
+      }
+
+      final songsResult = MeetingSongs.tryParse(songsMap);
+      if (songsResult.isErr) {
+        return .err(
+          FormatException('Error parsing meeting songs: ${songsResult.err}'),
+          .current,
         );
       }
 
@@ -203,6 +232,7 @@ final class const RegularMeetingWeek({
           FormatException(
             "Error parsing treasures from God's Word: ${treasuresResult.err}",
           ),
+          .current,
         );
       }
 
@@ -214,6 +244,7 @@ final class const RegularMeetingWeek({
           FormatException(
             'Error parsing apply yourself to ministry: ${ministryResult.err}',
           ),
+          .current,
         );
       }
 
@@ -225,44 +256,46 @@ final class const RegularMeetingWeek({
           FormatException(
             'Error parsing Christian life segment: ${christianLifeResult.err}',
           ),
+          .current,
         );
       }
 
-      final finalCommentsResult = SinglePersonAssignment.fromMap(
-        finalCommentsMap,
-      );
-      if (finalCommentsResult.isErr) {
-        return .err(
-          FormatException(
-            'Error parsing final comments assignment: ${finalCommentsResult.err}',
-          ),
-        );
-      }
+      final linkResult = dartMap['workbook_url']?.let((value) {
+        if (value is String) {
+          return value
+                  .trim()
+                  .takeIfLazy((self) => self.isNotEmpty)
+                  ?.let(Uri.tryParse)
+                  ?.let(Ok<Uri, FormatException>.new) ??
+              Err<Uri, FormatException>(
+                FormatException('Invalid workbook_url: $value'),
+                .current,
+              );
+        }
 
-      final uriResult = Uri.tryParse(link);
-      if (uriResult == null) {
-        return .err(
-          FormatException(
-            'Error parsing link: Invalid URI format for link: $link',
-          ),
+        return Err<Uri, FormatException>(
+          const FormatException('workbook_url must be a string.'),
+          .current,
         );
+      });
+      if (linkResult case Err<Uri, FormatException>(
+        :final error,
+        :final stackTrace,
+      )) {
+        return .err(error, stackTrace);
       }
 
       return .ok(
         RegularMeetingWeek(
-          weekRange: weekRange,
+          weekOf: .from(weekOf, tz.UTC),
           bibleReading: bibleReading,
-          songs: UnmodifiableListView(songsList.whereType<String>().toList()),
-          prayers: UnmodifiableListView(
-            prayersList.whereType<String>().toList().map(Name.new),
-          ),
+          songs: songsResult.unwrap(),
+          prayers: prayersResult.unwrap(),
           chairman: chairman,
-          initialComments: initialCommentsResult.unwrap(),
           treasuresFromGodsWord: treasuresResult.unwrap(),
           applyYourselfToMinistry: ministryResult.unwrap(),
           christianLife: christianLifeResult.unwrap(),
-          finalComments: finalCommentsResult.unwrap(),
-          link: uriResult,
+          workbookLink: linkResult?.unwrap(),
         ),
       );
     }
@@ -272,6 +305,7 @@ final class const RegularMeetingWeek({
         'Map does not contain required keys for '
         'RegularMeetingWeek or has invalid types.',
       ),
+      .current,
     );
   }
 }

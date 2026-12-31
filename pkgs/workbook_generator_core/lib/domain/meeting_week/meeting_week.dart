@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:dey_dev_utils/result.dart';
 import 'package:dey_dev_utils/scope.dart';
 import 'package:shared_assets/shared_assets.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:workbook_generator_core/domain/meeting_week/assignments/assignment.dart';
 import 'package:workbook_generator_core/domain/meeting_week/christian_life.dart';
 import 'package:workbook_generator_core/domain/meeting_week/meeting_kind.dart';
+import 'package:workbook_generator_core/domain/meeting_week/meeting_prayers.dart';
+import 'package:workbook_generator_core/domain/meeting_week/meeting_songs.dart';
 import 'package:workbook_generator_core/domain/meeting_week/ministry.dart';
 import 'package:workbook_generator_core/domain/meeting_week/treasures.dart';
 import 'package:workbook_generator_core/domain/shared/name.dart';
@@ -16,10 +19,10 @@ import 'package:workbook_generator_core/services/pdf_generator.dart';
 import 'package:workbook_generator_core/services/yaml_parser_service.dart';
 import 'package:workbook_generator_core/utils/rich_text_utils.dart';
 
+part 'no_meeting_week.dart';
 part 'overseer_visit_meeting_week.dart';
 part 'programmed_meeting_week.dart';
 part 'regular_meeting_week.dart';
-part 'special_event_week.dart';
 
 void main(List<String> args) async {
   const yamlParser = YamlParserService();
@@ -63,15 +66,23 @@ void main(List<String> args) async {
   }
 }
 
+final weekOfPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
 sealed class const MeetingWeek({
-  required final Uri link,
-  required final String weekRange,
-  required final String bibleReading,
+  required final Uri? workbookLink,
+  required final tz.TZDateTime weekOf,
 }) implements ShareableText, Assigns {
+  String get weeksMonday =>
+      '${weekOf.year.toString().padLeft(4, '0')}-'
+      '${weekOf.month.toString().padLeft(2, '0')}-'
+      '${weekOf.day.toString().padLeft(2, '0')}';
+
+  String? get bibleReading;
+
   bool get hasMeeting;
 
   MeetingKind get kind => switch (this) {
-    SpecialEventWeek() => .specialEvent,
+    NoMeetingWeek() => .specialEvent,
     final ProgrammedMeetingWeek programmedMeetingWeek =>
       switch (programmedMeetingWeek) {
         RegularMeetingWeek() => .normal,
@@ -82,15 +93,18 @@ sealed class const MeetingWeek({
   static Result<MeetingWeek, FormatException> fromMap(
     Map<String, Object?> dartMap,
   ) {
-    if (dartMap case {'kind': 'normal'}) {
+    if (dartMap case {'meeting_type': 'regular'}) {
       return RegularMeetingWeek.fromMap(dartMap);
-    } else if (dartMap case {'kind': 'visit'}) {
+    } else if (dartMap case {'meeting_type': 'circuit_overseer_visit'}) {
       return OverseerVisitMeetingWeek.fromMap(dartMap);
-    } else if (dartMap case {'kind': 'specialEvent'}) {
-      return SpecialEventWeek.fromMap(dartMap);
+    } else if (dartMap case {'meeting_type': 'no_meeting'}) {
+      return NoMeetingWeek.fromMap(dartMap);
     } else {
       return .err(
-        const .new('Map does not contain a valid "kind" key for MeetingWeek.'),
+        const .new(
+          'Map does not contain a valid "meeting_type" key for MeetingWeek.',
+        ),
+        .current,
       );
     }
   }
