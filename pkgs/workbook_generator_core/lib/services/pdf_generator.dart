@@ -66,13 +66,15 @@ Future<pw.Page> _buildPage({
     text: pw.TextSpan(
       children: [
         pw.TextSpan(
-          text: meetingWeek.weekRange.toUpperCase(),
-          annotation: pw.AnnotationUrl(meetingWeek.link.toString()),
+          text: meetingWeek.weeksMonday.toUpperCase(),
+          annotation: meetingWeek.workbookLink == null
+              ? null
+              : pw.AnnotationUrl(meetingWeek.workbookLink.toString()),
           style: const .new(decoration: .underline),
         ),
         const pw.TextSpan(text: ' | '),
         pw.TextSpan(
-          text: meetingWeek.bibleReading.toUpperCase(),
+          text: meetingWeek.bibleReading?.toUpperCase() ?? '',
           style: const .new(fontWeight: .bold),
         ),
         if (meetingWeek is OverseerVisitMeetingWeek)
@@ -86,7 +88,7 @@ Future<pw.Page> _buildPage({
   );
 
   switch (meetingWeek) {
-    case SpecialEventWeek(:final reason):
+    case NoMeetingWeek(:final reason):
       return pw.Page(
         orientation: .portrait,
         pageFormat: .a4,
@@ -102,7 +104,7 @@ Future<pw.Page> _buildPage({
               pw.Expanded(
                 child: pw.Center(
                   child: pw.Text(
-                    reason,
+                    reason.schemaValue,
                     textAlign: .center,
                     style: const .new(fontWeight: .bold, fontSize: 28),
                   ),

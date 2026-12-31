@@ -2,7 +2,6 @@ import 'dart:isolate';
 
 import 'package:dey_dev_utils/result.dart';
 import 'package:dey_dev_utils/trampoline.dart';
-import 'package:workbook_generator_core/services/i_parser_service.dart';
 import 'package:yaml/yaml.dart';
 
 void main(List<String> args) async {
@@ -115,25 +114,26 @@ const _sample = '''
     duration: 3 min
 ''';
 
-final class const YamlParserService() implements ParserService {
-  @override
+final class const YamlParserService() {
   FutureResult<List<Map<String, Object?>>, FormatException> fromString(
     String yamlString,
   ) async {
     final yamlStream = await Isolate.run(
-      () =>
-          loadYamlStream(yamlString)
-              .map<Result<List<Map<String, Object?>>, FormatException>>((doc) {
-                final value = _toPlain(doc);
-                if (value is! Iterable<Object?>) {
-                  return .err(const FormatException('expected list'));
-                }
-                if (value.any((e) => e is! Map<String, Object?>)) {
-                  return .err(const FormatException('expected list of maps'));
-                }
+      () => loadYamlStream(yamlString)
+          .map<Result<List<Map<String, Object?>>, FormatException>>((doc) {
+            final value = _toPlain(doc);
+            if (value is! Iterable<Object?>) {
+              return .err(const FormatException('expected list'), .current);
+            }
+            if (value.any((e) => e is! Map<String, Object?>)) {
+              return .err(
+                const FormatException('expected list of maps'),
+                .current,
+              );
+            }
 
-                return .ok(value.cast<Map<String, Object?>>().toList());
-              }),
+            return .ok(value.cast<Map<String, Object?>>().toList());
+          }),
     );
 
     final result = <Map<String, Object?>>[];

@@ -20,16 +20,17 @@ enum MeetingKind {
   static Result<MeetingKind, FormatException> fromString(String value) {
     switch (value) {
       case 'normal':
-        return const .ok(MeetingKind.normal);
+        return const Ok<MeetingKind, FormatException>(MeetingKind.normal);
       case 'visit':
-        return const .ok(MeetingKind.visit);
+        return const Ok<MeetingKind, FormatException>(MeetingKind.visit);
       case 'specialEvent':
-        return const .ok(MeetingKind.specialEvent);
+        return const Ok<MeetingKind, FormatException>(MeetingKind.specialEvent);
       default:
         return .err(
           FormatException(
             'Invalid meeting kind: $value. Expected "normal", "visit", or "specialEvent".',
           ),
+          .current,
         );
     }
   }

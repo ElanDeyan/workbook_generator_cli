@@ -5,6 +5,15 @@ final class const MeetingSongs({
   required final String middle,
   required final String closing,
 }) {
+  String get first => opening;
+  String get last => closing;
+  String operator [](int index) => switch (index) {
+    0 => opening,
+    1 => middle,
+    2 => closing,
+    _ => throw RangeError.index(index, this, 'index', null, 3),
+  };
+
   static Result<MeetingSongs, FormatException> tryParse(
     Map<String, dynamic> dartMap,
   ) {

@@ -15,7 +15,7 @@ Result<_StudyPointData?, FormatException> _parseStudyPoint(Object? value) {
     return const .ok(null);
   }
   if (value is! Map<String, Object?> || value.length != 2) {
-    return .err(const .new('Invalid study_point object.'));
+    return .err(const .new('Invalid study_point object.'), .current);
   }
 
   final point = value['point'];
@@ -23,20 +23,21 @@ Result<_StudyPointData?, FormatException> _parseStudyPoint(Object? value) {
   if (point is! String || point.trim().isEmpty) {
     return .err(
       const FormatException('Study point must be a non-empty string.'),
+      .current,
     );
   }
   if (publicationCode == null) {
     return .ok((point: point, publicationReference: null));
   }
   if (publicationCode is! String) {
-    return .err(const .new('Invalid study point publication code.'));
+    return .err(const .new('Invalid study point publication code.'), .current);
   }
 
   final publicationReference = SchoolPublicationReference.fromPublicationCode(
     publicationCode,
   );
   if (publicationReference.isErr) {
-    return .err(publicationReference.err!);
+    return .err(publicationReference.err!, .current);
   }
 
   return .ok((point: point, publicationReference: publicationReference.ok));
@@ -58,6 +59,7 @@ sealed class const Assignment({
         const .new(
           'Map does not contain required keys for any assignment type.',
         ),
+        .current,
       );
     }
   }
@@ -96,13 +98,19 @@ final class const MinistryAssignment({
     }) {
       final durationParts = durationString.split(':');
       if (durationParts.length != 2) {
-        return .err(const .new('Duration must be in the format "mm:ss".'));
+        return .err(
+          const .new('Duration must be in the format "mm:ss".'),
+          .current,
+        );
       }
 
       final minutes = int.tryParse(durationParts[0]);
       final seconds = int.tryParse(durationParts[1]);
       if (minutes == null || seconds == null) {
-        return .err(const .new('Duration must contain valid integers.'));
+        return .err(
+          const .new('Duration must contain valid integers.'),
+          .current,
+        );
       }
 
       final duration = Duration(minutes: minutes, seconds: seconds);
@@ -114,12 +122,13 @@ final class const MinistryAssignment({
       if (kind.isErr) {
         return .err(
           FormatException('Invalid MinistryAssignmentKind: $kindString'),
+          .current,
         );
       }
 
       final studyPointResult = _parseStudyPoint(studyPointValue);
       if (studyPointResult.isErr) {
-        return .err(studyPointResult.err!);
+        return .err(studyPointResult.err!, .current);
       }
       final studyPoint = studyPointResult.unwrapOrNull();
       final publicationReference = studyPoint?.publicationReference;
@@ -131,6 +140,7 @@ final class const MinistryAssignment({
           FormatException(
             'Publication code is required for assignment kind: $kindString',
           ),
+          .current,
         );
       }
 
@@ -149,6 +159,7 @@ final class const MinistryAssignment({
     } else {
       return .err(
         const .new('Map does not contain required keys or has invalid types.'),
+        .current,
       );
     }
   }
@@ -180,13 +191,19 @@ final class const BibleReadingAssignment({
     }) {
       final durationParts = durationString.split(':');
       if (durationParts.length != 2) {
-        return .err(const .new('Duration must be in the format "mm:ss".'));
+        return .err(
+          const .new('Duration must be in the format "mm:ss".'),
+          .current,
+        );
       }
 
       final minutes = int.tryParse(durationParts[0]);
       final seconds = int.tryParse(durationParts[1]);
       if (minutes == null || seconds == null) {
-        return .err(const .new('Duration must contain valid integers.'));
+        return .err(
+          const .new('Duration must contain valid integers.'),
+          .current,
+        );
       }
 
       final duration = Duration(minutes: minutes, seconds: seconds);
@@ -194,7 +211,7 @@ final class const BibleReadingAssignment({
 
       final studyPointResult = _parseStudyPoint(studyPointValue);
       if (studyPointResult.isErr) {
-        return .err(studyPointResult.err!);
+        return .err(studyPointResult.err!, .current);
       }
       final studyPoint = studyPointResult.unwrapOrNull();
 
@@ -213,6 +230,7 @@ final class const BibleReadingAssignment({
       const .new(
         'Map does not contain required keys for a BibleReadingAssignment.',
       ),
+      .current,
     );
   }
 }
@@ -241,13 +259,19 @@ final class const SinglePersonAssignment({
     }) {
       final durationParts = durationString.split(':');
       if (durationParts.length != 2) {
-        return .err(const .new('Duration must be in the format "mm:ss".'));
+        return .err(
+          const .new('Duration must be in the format "mm:ss".'),
+          .current,
+        );
       }
 
       final minutes = int.tryParse(durationParts[0]);
       final seconds = int.tryParse(durationParts[1]);
       if (minutes == null || seconds == null) {
-        return .err(const .new('Duration must contain valid integers.'));
+        return .err(
+          const .new('Duration must contain valid integers.'),
+          .current,
+        );
       }
 
       final duration = Duration(minutes: minutes, seconds: seconds);
@@ -257,6 +281,7 @@ final class const SinglePersonAssignment({
     } else {
       return .err(
         const .new('Map does not contain required keys or has invalid types.'),
+        .current,
       );
     }
   }

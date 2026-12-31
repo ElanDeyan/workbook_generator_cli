@@ -1,18 +1,30 @@
 part of 'meeting_week.dart';
 
 final class OverseerVisitMeetingWeek({
-  required super.weekRange,
+  required super.weekOf,
   required super.bibleReading,
   required super.songs,
   required super.prayers,
   required super.chairman,
-  required super.initialComments,
   required super.treasuresFromGodsWord,
   required super.applyYourselfToMinistry,
   required super.christianLife,
-  required super.finalComments,
-  required super.link,
+  required super.workbookLink,
 }) extends ProgrammedMeetingWeek<OverseerVisitChristianLife> {
+  @override
+  SinglePersonAssignment get initialComments => .new(
+    duration: const .new(minutes: 1),
+    title: 'Comentários iniciais',
+    name: chairman,
+  );
+
+  @override
+  SinglePersonAssignment get finalComments => .new(
+    title: 'Comentários finais',
+    duration: const .new(minutes: 3),
+    name: chairman,
+  );
+
   @override
   bool get hasMeeting => true;
 
@@ -26,7 +38,7 @@ final class OverseerVisitMeetingWeek({
   String toShareableText({RichTextKind richTextKind = .none}) {
     final buffer = StringBuffer()
       ..writeln(
-        'Semana de $weekRange (Visita do Superintendente)'.applyBoldBy(
+        'Semana de $weeksMonday (Visita do Superintendente)'.applyBoldBy(
           richTextKind,
         ),
       )
@@ -149,69 +161,114 @@ final class OverseerVisitMeetingWeek({
     buffer
       ..writeln('$lastPrayerTitle - $lastPrayerName')
       ..writeln()
-      ..writeln('$link');
+      ..writeln('$workbookLink');
 
     return buffer.toString();
   }
 
   @override
   String toString() {
-    return 'OverseerVisitMeetingWeek(weekRange: $weekRange, '
+    return 'OverseerVisitMeetingWeek(weekRange: $weeksMonday, '
         'bibleReading: $bibleReading, songs: $songs, prayers: $prayers, '
         'chairman: $chairman, initialComments: $initialComments, '
         'treasuresFromGodsWord: $treasuresFromGodsWord, '
         'applyYourselfToMinistry: $applyYourselfToMinistry, '
         'overseerVisitChristianLife: $christianLife, '
-        'finalComments: $finalComments, link: $link)';
+        'finalComments: $finalComments, link: $workbookLink)';
   }
 
   static Result<OverseerVisitMeetingWeek, FormatException> fromMap(
     Map<String, Object?> dartMap,
   ) {
-    if (dartMap case {
-      'kind': 'visit',
-      'week': final String weekRange,
-      'bible_reading': final String bibleReading,
-      'songs': final List<Object?> songsList,
-      'prayers': final List<Object?> prayersList,
-      'chairman': final String chairmanName,
-      'initial_comments': final Map<String, Object?> initialCommentsMap,
-      'treasures': final Map<String, Object?> treasuresMap,
-      'ministry': final List<Object?> ministryMap,
-      'christian_life': final Map<String, Object?> christianLifeMap,
-      'final_comments': final Map<String, Object?> finalCommentsMap,
-      'link': final String link,
-    }) {
+    const requiredKeys = {
+      'meeting_type',
+      'week_of',
+      'bible_reading',
+      'chairman',
+      'songs',
+      'prayers',
+      'treasures',
+      'ministry',
+      'christian_life',
+    };
+    if (dartMap.keys.any(
+      (key) => !requiredKeys.contains(key) && key != 'workbook_url',
+    )) {
+      return .err(
+        const .new('Visit meeting contains unsupported keys.'),
+        .current,
+      );
+    }
+    if (requiredKeys.any((key) => !dartMap.containsKey(key))) {
+      return .err(
+        const .new('Visit meeting is missing required keys.'),
+        .current,
+      );
+    }
+    if (dartMap
+        case {
+          'meeting_type': 'circuit_overseer_visit',
+          'week_of': final String weekOfString,
+          'bible_reading': final String bibleReading,
+          'songs': final Map<String, Object?> songsMap,
+          'prayers': final Map<String, Object?> prayersMap,
+          'chairman': final String chairmanName,
+          'treasures': final Map<String, Object?> treasuresMap,
+          'ministry': final List<Object?> ministryMap,
+          'christian_life': final Map<String, Object?> christianLifeMap,
+        }
+        when RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(weekOfString) &&
+            DateTime.tryParse(weekOfString) != null &&
+            bibleReading.trim().isNotEmpty &&
+            chairmanName.trim().isNotEmpty) {
+      final weekOf = tz.TZDateTime.from(DateTime.parse(weekOfString), tz.UTC);
       final chairman = Name(chairmanName);
 
-      final initialCommentsResult = SinglePersonAssignment.fromMap(
-        initialCommentsMap,
-      );
-      if (initialCommentsResult.isErr) {
+      if (songsMap.keys.any(
+        (key) => key != 'opening' && key != 'middle' && key != 'closing',
+      )) {
+        return .err(
+          const .new('Meeting songs contain unsupported keys.'),
+          .current,
+        );
+      }
+      final songsResult = MeetingSongs.tryParse(songsMap);
+      if (songsResult.isErr) {
+        return .err(
+          FormatException('Error parsing meeting songs: ${songsResult.err}'),
+          .current,
+        );
+      }
+      final prayersResult = MeetingPrayers.tryParseVisit(prayersMap);
+      if (prayersResult.isErr) {
         return .err(
           FormatException(
-            'Error parsing initial comments assignment: ${initialCommentsResult.err}',
+            'Error parsing meeting prayers: ${prayersResult.err}',
           ),
+          .current,
         );
       }
 
-      final treasuresResult = TreasuresFromGodsWord.fromMap(treasuresMap);
+      final treasuresResult = TreasuresFromGodsWord.fromSchemaMap(treasuresMap);
       if (treasuresResult.isErr) {
         return .err(
           FormatException(
             "Error parsing treasures from God's Word: ${treasuresResult.err}",
           ),
+          .current,
         );
       }
 
-      final ministryResult = ApplyYourselfToMinistry.fromMap(
-        ministryMap.whereType<Map<String, Object?>>().toList(),
+      final ministryResult = ApplyYourselfToMinistry.fromSchemaMap(
+        ministryMap,
+        allowAuxiliaryRoom: false,
       );
       if (ministryResult.isErr) {
         return .err(
           FormatException(
             'Error parsing apply yourself to ministry: ${ministryResult.err}',
           ),
+          .current,
         );
       }
 
@@ -223,44 +280,35 @@ final class OverseerVisitMeetingWeek({
           FormatException(
             'Error parsing Overseer visit Christian life segment: ${christianLifeResult.err}',
           ),
+          .current,
         );
       }
 
-      final finalCommentsResult = SinglePersonAssignment.fromMap(
-        finalCommentsMap,
-      );
-      if (finalCommentsResult.isErr) {
+      final linkValue = dartMap['workbook_url'];
+      final uriResult = linkValue == null
+          ? null
+          : linkValue is String
+          ? Uri.tryParse(linkValue)
+          : null;
+      if (dartMap.containsKey('workbook_url') &&
+          (linkValue == null || (uriResult == null || !uriResult.isAbsolute))) {
         return .err(
-          FormatException(
-            'Error parsing final comments assignment: ${finalCommentsResult.err}',
-          ),
-        );
-      }
-
-      final uriResult = Uri.tryParse(link);
-      if (uriResult == null) {
-        return .err(
-          FormatException(
-            'Error parsing link: Invalid URI format for link: $link',
-          ),
+          FormatException('Invalid workbook_url: $linkValue'),
+          .current,
         );
       }
 
       return .ok(
         OverseerVisitMeetingWeek(
-          weekRange: weekRange,
+          weekOf: weekOf,
           bibleReading: bibleReading,
-          songs: UnmodifiableListView(songsList.whereType<String>().toList()),
-          prayers: UnmodifiableListView(
-            prayersList.whereType<String>().toList().map(Name.new),
-          ),
+          songs: songsResult.unwrap(),
+          prayers: prayersResult.unwrap(),
           chairman: chairman,
-          initialComments: initialCommentsResult.unwrap(),
           treasuresFromGodsWord: treasuresResult.unwrap(),
           applyYourselfToMinistry: ministryResult.unwrap(),
           christianLife: christianLifeResult.unwrap(),
-          finalComments: finalCommentsResult.unwrap(),
-          link: uriResult,
+          workbookLink: uriResult,
         ),
       );
     }
@@ -269,6 +317,7 @@ final class OverseerVisitMeetingWeek({
       const .new(
         'Map does not contain required keys for VisitMeetingWeek or has invalid types.',
       ),
+      .current,
     );
   }
 }
