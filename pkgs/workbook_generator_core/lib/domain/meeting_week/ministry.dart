@@ -200,7 +200,6 @@ Result<SchemaMinistryPart, FormatException> _fromLegacyAssignment(
       format: format,
       assignedTo: assignedTo,
       counselLesson: null,
-      hasCounselLesson: format != .consideration,
       scene:
           format == .demonstration &&
               (assignment.kind == .startingAConversation ||
@@ -234,20 +233,102 @@ final class const SchemaCounselLesson({
   required final String reference,
 });
 
-final class const SchemaMinistryPart({
-  required final String title,
-  required final Duration duration,
-  required final MinistryAssignmentKind kind,
-  required final MinistryFormat format,
-  required final SchemaMinistryAssignedTo assignedTo,
-  required final SchemaCounselLesson? counselLesson,
-  required final bool hasCounselLesson,
-  required final String? scene,
-  required final SourceMaterial? sourceMaterial,
-  required final String? instructions,
-  required final String? auxiliaryRoom,
-  required final VideoReference? mentionedVideo,
-}) {
+final class SchemaMinistryPart {
+  SchemaMinistryPart({
+    required this.title,
+    required this.duration,
+    required this.kind,
+    required this.format,
+    required this.assignedTo,
+    required this.counselLesson,
+    required this.scene,
+    required this.sourceMaterial,
+    required this.instructions,
+    required this.auxiliaryRoom,
+    required this.mentionedVideo,
+  }) {
+    _validate();
+  }
+
+  final String title;
+  final Duration duration;
+  final MinistryAssignmentKind kind;
+  final MinistryFormat format;
+  final SchemaMinistryAssignedTo assignedTo;
+  final SchemaCounselLesson? counselLesson;
+  final String? scene;
+  final SourceMaterial? sourceMaterial;
+  final String? instructions;
+  final String? auxiliaryRoom;
+  final VideoReference? mentionedVideo;
+
+  void _validate() {
+    switch (format) {
+      case .demonstration:
+        if (kind != .startingAConversation &&
+            kind != .followingUp &&
+            kind != .makingDisciples &&
+            kind != .explainingYourBeliefs) {
+          throw ArgumentError.value(kind, 'kind', 'Invalid demonstration kind.');
+        }
+        if (assignedTo is! DemonstrationMinistryParticipants) {
+          throw ArgumentError.value(
+            assignedTo,
+            'assignedTo',
+            'Demonstration requires student and helper.',
+          );
+        }
+        if ((kind == .startingAConversation || kind == .followingUp) &&
+            scene == null) {
+          throw ArgumentError.value(
+            scene,
+            'scene',
+            'Scene is required for this demonstration kind.',
+          );
+        }
+        if (scene != null &&
+            scene != 'door_to_door' &&
+            scene != 'informal_witnessing' &&
+            scene != 'public_witnessing') {
+          throw ArgumentError.value(scene, 'scene', 'Invalid scene.');
+        }
+      case .consideration:
+        if (kind != .whatWouldYouSay) {
+          throw ArgumentError.value(kind, 'kind', 'Invalid consideration kind.');
+        }
+        if (assignedTo is! ConsiderationMinistryParticipants) {
+          throw ArgumentError.value(
+            assignedTo,
+            'assignedTo',
+            'Consideration requires a presenter.',
+          );
+        }
+        if (counselLesson != null ||
+            scene != null ||
+            sourceMaterial != null ||
+            auxiliaryRoom != null ||
+            mentionedVideo != null) {
+          throw ArgumentError(
+            'Consideration contains unsupported ministry fields.',
+          );
+        }
+      case .discourse:
+        if (kind != .talk && kind != .explainingYourBeliefs) {
+          throw ArgumentError.value(kind, 'kind', 'Invalid discourse kind.');
+        }
+        if (assignedTo is! DiscourseMinistryParticipants) {
+          throw ArgumentError.value(
+            assignedTo,
+            'assignedTo',
+            'Discourse requires a student.',
+          );
+        }
+        if (scene != null) {
+          throw ArgumentError.value(scene, 'scene', 'Discourse has no scene.');
+        }
+    }
+  }
+
   static Result<SchemaMinistryPart, FormatException> fromMap(
     Map<String, Object?> dartMap, {
     bool allowAuxiliaryRoom = true,
@@ -461,7 +542,6 @@ final class const SchemaMinistryPart({
         format: format,
         assignedTo: assignedTo.ok!,
         counselLesson: counselLesson,
-        hasCounselLesson: hasCounselLesson,
         scene: scene is String ? scene : null,
         sourceMaterial: sourceMaterial,
         instructions: instructions is String ? instructions : null,

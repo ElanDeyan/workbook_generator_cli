@@ -5,7 +5,7 @@ import 'package:workbook_generator_core/services/assignments_message_generator.d
 
 void main() {
   test('generates a message for a schema ministry consideration', () {
-    const assignment = SchemaMinistryPart(
+    final assignment = SchemaMinistryPart(
       title: 'Consideration',
       duration: Duration(minutes: 15),
       kind: MinistryAssignmentKind.whatWouldYouSay,
@@ -14,7 +14,6 @@ void main() {
         presenter: Name('Presenter'),
       ),
       counselLesson: null,
-      hasCounselLesson: false,
       scene: null,
       sourceMaterial: null,
       instructions: 'Use the workbook',

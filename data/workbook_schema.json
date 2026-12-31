@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/ElanDeyan/workbook_generator_cli/main/data/workbook_schema.v2.json",
+  "$id": "https://raw.githubusercontent.com/ElanDeyan/workbook_generator_cli/main/data/workbook_schema.json",
   "title": "Meeting Workbook Schema (proposal v2)",
   "description": "Proposal for a meeting workbook collection. The Monday date is the source of truth for each week. Student counsel lessons are explicitly represented as an object or null; null means no separate lesson is specified, not that S-38 paragraph 19 feedback is omitted.",
   "type": "array",

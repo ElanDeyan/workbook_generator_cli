@@ -1,6 +1,6 @@
 part of 'meeting_week.dart';
 
-final class const NoMeetingWeek({
+final class NoMeetingWeek({
   required super.weekOf,
   required super.workbookLink,
   required final NoMeetingReason reason,
@@ -52,6 +52,20 @@ final class const NoMeetingWeek({
   static Result<NoMeetingWeek, FormatException> fromMap(
     Map<String, Object?> dartMap,
   ) {
+    const allowedKeys = {
+      'meeting_type',
+      'week_of',
+      'reason',
+      'bible_reading',
+      'notes',
+      'workbook_url',
+    };
+    if (dartMap.keys.any((key) => !allowedKeys.contains(key))) {
+      return .err(
+        const .new('NoMeetingWeek contains unsupported keys.'),
+        .current,
+      );
+    }
     if (dartMap
         case {
           'meeting_type': 'no_meeting',
@@ -59,13 +73,14 @@ final class const NoMeetingWeek({
           'reason': final String reasonString,
         }
         when weekOfPattern.hasMatch(weekOfString)) {
-      final weekOf = DateTime.tryParse(weekOfString);
-      if (weekOf == null) {
+      final weekOfResult = MeetingWeek.parseWeekOf(weekOfString);
+      if (weekOfResult.isErr) {
         return .err(
-          const .new('NoMeetingWeek contains invalid week_of value.'),
+          weekOfResult.err!,
           .current,
         );
       }
+      final weekOf = weekOfResult.ok!;
 
       final reason = NoMeetingReason.tryParse(reasonString);
       if (reason == null) {
@@ -109,7 +124,7 @@ final class const NoMeetingWeek({
 
       return .ok(
         .new(
-          weekOf: .from(weekOf, tz.UTC),
+          weekOf: weekOf,
           bibleReading: bibleReading,
           reason: reason,
           notes: notes,

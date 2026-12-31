@@ -1,6 +1,6 @@
 part of 'meeting_week.dart';
 
-sealed class const ProgrammedMeetingWeek<C extends ChristianLife>({
+sealed class ProgrammedMeetingWeek<C extends ChristianLife>({
   required super.weekOf,
   @override required final String bibleReading,
   required super.workbookLink,

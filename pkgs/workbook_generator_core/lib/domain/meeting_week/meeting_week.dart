@@ -20,10 +20,22 @@ part 'regular_meeting_week.dart';
 
 final weekOfPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
-sealed class const MeetingWeek({
-  required final Uri? workbookLink,
-  required final tz.TZDateTime weekOf,
-}) implements ShareableText, Assigns {
+sealed class MeetingWeek implements ShareableText, Assigns {
+  MeetingWeek({
+    required this.workbookLink,
+    required this.weekOf,
+  }) {
+    if (weekOf.weekday != DateTime.monday) {
+      throw ArgumentError.value(
+        weekOf,
+        'weekOf',
+        'Meeting week must be a Monday.',
+      );
+    }
+  }
+
+  final Uri? workbookLink;
+  final tz.TZDateTime weekOf;
   String get weeksMonday =>
       '${weekOf.year.toString().padLeft(4, '0')}-'
       '${weekOf.month.toString().padLeft(2, '0')}-'
@@ -59,5 +71,32 @@ sealed class const MeetingWeek({
         .current,
       );
     }
+
+  }
+
+  static Result<tz.TZDateTime, FormatException> parseWeekOf(
+    String value,
+  ) {
+    if (!weekOfPattern.hasMatch(value)) {
+      return .err(
+        FormatException('Invalid week_of format: $value'),
+        .current,
+      );
+    }
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) {
+      return .err(
+        FormatException('Invalid week_of value: $value'),
+        .current,
+      );
+    }
+    final weekOf = tz.TZDateTime.from(parsed, tz.UTC);
+    if (weekOf.weekday != DateTime.monday) {
+      return .err(
+        FormatException('week_of must be a Monday: $value'),
+        .current,
+      );
+    }
+    return .ok(weekOf);
   }
 }

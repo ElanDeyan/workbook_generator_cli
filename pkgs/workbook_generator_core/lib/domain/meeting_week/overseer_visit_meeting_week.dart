@@ -224,11 +224,14 @@ final class OverseerVisitMeetingWeek({
           'ministry': final List<Object?> ministryMap,
           'christian_life': final Map<String, Object?> christianLifeMap,
         }
-        when RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(weekOfString) &&
-            DateTime.tryParse(weekOfString) != null &&
+        when weekOfPattern.hasMatch(weekOfString) &&
             bibleReading.trim().isNotEmpty &&
             chairmanName.trim().isNotEmpty) {
-      final weekOf = tz.TZDateTime.from(DateTime.parse(weekOfString), tz.UTC);
+      final weekOfResult = MeetingWeek.parseWeekOf(weekOfString);
+      if (weekOfResult.isErr) {
+        return .err(weekOfResult.err!, .current);
+      }
+      final weekOf = weekOfResult.ok!;
       final chairman = Name(chairmanName);
 
       if (songsMap.keys.any(

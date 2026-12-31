@@ -48,10 +48,33 @@ void main() {
     expect(result.err.toString(), startsWith('source:'));
   });
 
+  test('rejects a valid date that is not Monday', () async {
+    final result = await parseWorkbook('''
+- meeting_type: no_meeting
+  week_of: "2027-02-02"
+  reason: other
+''');
+
+    expect(result.isErr, isTrue);
+    expect(result.err.toString(), contains('must be a Monday'));
+  });
+
   test('rejects empty YAML', () async {
     final result = await parseWorkbook('[]');
 
     expect(result.isErr, isTrue);
     expect(result.err.toString(), contains('weeks:'));
+  });
+
+  test('rejects unsupported no-meeting fields', () async {
+    final result = await parseWorkbook('''
+- meeting_type: no_meeting
+  week_of: "2027-02-01"
+  reason: other
+  chairman: "Unexpected"
+''');
+
+    expect(result.isErr, isTrue);
+    expect(result.err.toString(), contains('unsupported keys'));
   });
 }

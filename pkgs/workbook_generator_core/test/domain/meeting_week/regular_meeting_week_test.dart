@@ -15,6 +15,15 @@ void main() {
     );
     expect(meeting.christianLife.congregationBibleStudy.reader.self, 'Reader');
   });
+
+  test('rejects a week_of value that is not Monday', () {
+    final map = _validRegularMap()..['week_of'] = '2027-02-02';
+
+    final result = MeetingWeek.fromMap(map);
+
+    expect(result.isErr, isTrue);
+    expect(result.err.toString(), contains('must be a Monday'));
+  });
 }
 
 Map<String, Object?> _validRegularMap() => {

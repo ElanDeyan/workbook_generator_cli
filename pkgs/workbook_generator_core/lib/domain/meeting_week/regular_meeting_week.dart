@@ -1,6 +1,6 @@
 part of 'meeting_week.dart';
 
-final class const RegularMeetingWeek({
+final class RegularMeetingWeek({
   required super.workbookLink,
   required super.weekOf,
   required super.bibleReading,
@@ -226,18 +226,14 @@ final class const RegularMeetingWeek({
       'ministry': final List<Object?> ministryMap,
       'christian_life': final Map<String, Object?> christianLifeMap,
     }) {
-      final parsedDate = DateTime.tryParse(weekOfString);
-      final weekOf =
-          RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(weekOfString) &&
-              parsedDate != null
-          ? tz.TZDateTime.from(parsedDate, tz.UTC)
-          : null;
-      if (weekOf == null) {
+      final weekOfResult = MeetingWeek.parseWeekOf(weekOfString);
+      if (weekOfResult.isErr) {
         return .err(
-          FormatException('Invalid week_of value: $weekOfString'),
+          weekOfResult.err!,
           .current,
         );
       }
+      final weekOf = weekOfResult.ok!;
 
       if (chairmanName.trim().isEmpty) {
         return .err(const .new('Chairman name cannot be empty.'), .current);
@@ -314,7 +310,7 @@ final class const RegularMeetingWeek({
 
       return .ok(
         RegularMeetingWeek(
-          weekOf: .from(weekOf, tz.UTC),
+          weekOf: weekOf,
           bibleReading: bibleReading,
           songs: songsResult.unwrap(),
           prayers: prayersResult.unwrap(),
