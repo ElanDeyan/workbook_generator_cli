@@ -10,6 +10,7 @@ import 'package:workbook_generator_core/domain/meeting_week/ministry.dart';
 import 'package:workbook_generator_core/input/yaml/workbook_parser.dart';
 import 'package:workbook_generator_core/services/assignments_message_generator.dart';
 import 'package:workbook_generator_core/utils/rich_text_utils.dart';
+import 'package:workbook_generator_core/utils/week_range_formatter.dart';
 
 enum _MessageFormat {
   whatsapp,
@@ -226,6 +227,9 @@ final class const _AssignmentEntry({
 });
 
 String _periodFor(MeetingWeek week, String locale) {
+  if (locale.toLowerCase().startsWith('pt')) {
+    return formatPortugueseWeekRange(week.weekOf);
+  }
   final monday = week.weekOf;
   final sunday = monday.add(const Duration(days: 6));
   final dateFormat = DateFormat('d MMMM', locale);

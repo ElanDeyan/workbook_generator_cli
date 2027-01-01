@@ -27,6 +27,7 @@ void main() {
     expect(generatePlainText(visit), contains('2. Joias espirituais'));
     expect(generatePlainText(visit), contains('3. Leitura da Bíblia'));
     expect(generatePlainText(noMeeting), contains('assembly_or_convention'));
+    expect(generatePlainText(regular), contains('Semana de 4-10 de janeiro'));
   });
 
   test('preserves no-meeting optional notes and Bible reading', () async {

@@ -2,6 +2,7 @@ import 'package:dey_dev_utils/scope.dart';
 import 'package:workbook_generator_core/domain/meeting_week/meeting_week.dart';
 import 'package:workbook_generator_core/domain/meeting_week/ministry.dart';
 import 'package:workbook_generator_core/utils/rich_text_utils.dart';
+import 'package:workbook_generator_core/utils/week_range_formatter.dart';
 
 String generatePlainText(
   MeetingWeek week, {
@@ -15,7 +16,11 @@ String generatePlainText(
 String _regular(RegularMeetingWeek week, RichTextKind richTextKind) {
   final ministryParts = week.applyYourselfToMinistry.parts;
   final buffer = StringBuffer()
-    ..writeln('Semana de ${week.weeksMonday}'.applyBoldBy(richTextKind))
+    ..writeln(
+      'Semana de ${formatPortugueseWeekRange(week.weekOf)}'.applyBoldBy(
+        richTextKind,
+      ),
+    )
     ..writeln()
     ..writeln(week.bibleReading.applyBoldBy(richTextKind))
     ..writeln()
@@ -149,9 +154,9 @@ String _overseerVisit(
   final ministryParts = week.applyYourselfToMinistry.parts;
   final buffer = StringBuffer()
     ..writeln(
-      'Semana de ${week.weeksMonday} (Visita do Superintendente)'.applyBoldBy(
-        richTextKind,
-      ),
+      'Semana de ${formatPortugueseWeekRange(week.weekOf)} '
+              '(Visita do Superintendente)'
+          .applyBoldBy(richTextKind),
     )
     ..writeln()
     ..writeln(week.bibleReading.applyBoldBy(richTextKind))
@@ -273,7 +278,11 @@ String _overseerVisit(
 
 String _noMeeting(NoMeetingWeek week, RichTextKind richTextKind) {
   final buffer = StringBuffer()
-    ..writeln('Semana de ${week.weeksMonday}'.applyBoldBy(richTextKind))
+    ..writeln(
+      'Semana de ${formatPortugueseWeekRange(week.weekOf)}'.applyBoldBy(
+        richTextKind,
+      ),
+    )
     ..writeln();
   if (week.bibleReading != null) {
     buffer

@@ -9,6 +9,7 @@ import 'package:workbook_generator_core/presentation/apply_yourself_to_ministry_
 import 'package:workbook_generator_core/presentation/christian_life_presenter.dart';
 import 'package:workbook_generator_core/presentation/treasures_presentation.dart';
 import 'package:workbook_generator_core/protocols/icon_provider.dart';
+import 'package:workbook_generator_core/utils/week_range_formatter.dart';
 
 Future<Uint8List> generatePdf({
   required Workbook workbook,
@@ -65,7 +66,7 @@ Future<pw.Page> _buildPage({
     text: pw.TextSpan(
       children: [
         pw.TextSpan(
-          text: meetingWeek.weeksMonday.toUpperCase(),
+          text: formatPortugueseWeekRange(meetingWeek.weekOf),
           annotation: meetingWeek.workbookLink == null
               ? null
               : pw.AnnotationUrl(meetingWeek.workbookLink.toString()),
