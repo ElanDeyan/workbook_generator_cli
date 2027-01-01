@@ -47,7 +47,7 @@ String _regular(RegularMeetingWeek week, RichTextKind richTextKind) {
     ..writeln();
 
   final spiritualGemsTitle =
-      '${week.treasuresFromGodsWord.spiritualGems.title} '
+      '2. ${week.treasuresFromGodsWord.spiritualGems.title} '
               '(${week.treasuresFromGodsWord.spiritualGems.duration.inMinutes} min)'
           .applyBoldBy(richTextKind);
   final spiritualGemsName = '${week.treasuresFromGodsWord.spiritualGems.name}'
@@ -58,7 +58,7 @@ String _regular(RegularMeetingWeek week, RichTextKind richTextKind) {
     ..writeln();
 
   final bibleReadingTitle =
-      '${week.treasuresFromGodsWord.bibleReading.title} '
+      '3. ${week.treasuresFromGodsWord.bibleReading.title} '
               '(${week.treasuresFromGodsWord.bibleReading.duration.inMinutes} min)'
           .applyBoldBy(richTextKind);
   final bibleReadingName = '${week.treasuresFromGodsWord.bibleReading.reader}'
@@ -182,7 +182,7 @@ String _overseerVisit(
     ..writeln();
 
   final spiritualGemsTitle =
-      '${week.treasuresFromGodsWord.spiritualGems.title} '
+      '2. ${week.treasuresFromGodsWord.spiritualGems.title} '
               '(${week.treasuresFromGodsWord.spiritualGems.duration.inMinutes} min)'
           .applyBoldBy(richTextKind);
   final spiritualGemsName = '${week.treasuresFromGodsWord.spiritualGems.name}'
@@ -192,7 +192,7 @@ String _overseerVisit(
     ..writeln();
 
   final bibleReadingTitle =
-      '${week.treasuresFromGodsWord.bibleReading.title} '
+      '3. ${week.treasuresFromGodsWord.bibleReading.title} '
               '(${week.treasuresFromGodsWord.bibleReading.duration.inMinutes} min)'
           .applyBoldBy(richTextKind);
   final bibleReadingName = '${week.treasuresFromGodsWord.bibleReading.reader}'

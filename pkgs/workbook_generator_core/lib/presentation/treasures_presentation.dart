@@ -65,7 +65,7 @@ final class const TreasuresFromGodsWordPresenter({
       text: pw.TextSpan(
         children: [
           pw.TextSpan(
-            text: spiritualGems.title,
+            text: '2. ${spiritualGems.title}',
             style: .new(color: textAccentColor, fontWeight: .bold),
           ),
           const pw.TextSpan(text: ' '),
@@ -88,7 +88,7 @@ final class const TreasuresFromGodsWordPresenter({
       text: pw.TextSpan(
         children: [
           pw.TextSpan(
-            text: bibleReading.title,
+            text: '3. ${bibleReading.title}',
             style: .new(color: textAccentColor, fontWeight: .bold),
           ),
           const pw.TextSpan(text: ' '),

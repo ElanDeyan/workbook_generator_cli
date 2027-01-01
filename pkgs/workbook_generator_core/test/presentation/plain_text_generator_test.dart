@@ -21,7 +21,11 @@ void main() {
       contains('FAÇA SEU MELHOR NO MINISTÉRIO'),
     );
     expect(generatePlainText(regular), contains('NOSSA VIDA CRISTÃ'));
+    expect(generatePlainText(regular), contains('2. Joias espirituais'));
+    expect(generatePlainText(regular), contains('3. Leitura da Bíblia'));
     expect(generatePlainText(visit), contains('Visita do Superintendente'));
+    expect(generatePlainText(visit), contains('2. Joias espirituais'));
+    expect(generatePlainText(visit), contains('3. Leitura da Bíblia'));
     expect(generatePlainText(noMeeting), contains('assembly_or_convention'));
   });
 
