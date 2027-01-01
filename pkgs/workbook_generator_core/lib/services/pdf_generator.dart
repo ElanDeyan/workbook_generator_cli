@@ -10,16 +10,14 @@ import 'package:workbook_generator_core/presentation/christian_life_presenter.da
 import 'package:workbook_generator_core/presentation/treasures_presentation.dart';
 import 'package:workbook_generator_core/protocols/icon_provider.dart';
 
-extension type FontFileBytes(Uint8List bytes) {
-  pw.Font toPdfFont() => pw.Font.ttf(bytes.buffer.asByteData());
-}
-
 Future<Uint8List> generatePdf({
   required Workbook workbook,
   required IconProvider iconProvider,
-  FontFileBytes? fontFileBytes,
+  Uint8List? fontFileBytes,
 }) async {
-  final font = fontFileBytes?.toPdfFont() ?? pw.Font.helvetica();
+  final font = fontFileBytes == null
+      ? pw.Font.helvetica()
+      : pw.Font.ttf(fontFileBytes.buffer.asByteData());
 
   final doc = pw.Document(theme: .withFont(base: font));
 
@@ -40,10 +38,10 @@ Future<Uint8List> generatePdf({
 Future<pw.Page> _buildPage({
   required MeetingWeek meetingWeek,
   required IconProvider iconProvider,
-  FontFileBytes? fontFileBytes,
+  Uint8List? fontFileBytes,
 }) async {
   late final musicNoteSvgImage = pw.SvgImage(
-    svg: iconProvider.musicNoteIcon.readAsStringSync(),
+    svg: iconProvider.musicNoteIcon,
     colorFilter: PdfColors.black,
     width: 12,
     height: 12,

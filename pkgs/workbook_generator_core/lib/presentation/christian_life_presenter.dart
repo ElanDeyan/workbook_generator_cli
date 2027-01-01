@@ -1,10 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:workbook_generator_core/domain/meeting_week/assignments/assignment.dart';
 import 'package:workbook_generator_core/domain/meeting_week/christian_life.dart';
 import 'package:workbook_generator_core/protocols/icon_provider.dart';
 import 'package:workbook_generator_core/protocols/pdf_presenter.dart';
-import 'package:workbook_generator_core/services/pdf_generator.dart';
 
 final class const ChristianLifePresenter({
   required final pw.Widget finalCommentsWidget,
@@ -20,7 +21,7 @@ final class const ChristianLifePresenter({
   @override
   pw.Widget toPdfWidget({
     required IconProvider iconProvider,
-    FontFileBytes? fontFileBytes,
+    Uint8List? fontFileBytes,
   }) {
     final sectionTitle = pw.Row(
       children: [
@@ -28,9 +29,7 @@ final class const ChristianLifePresenter({
           dimension: 18,
           child: pw.DecoratedBox(
             decoration: pw.BoxDecoration(color: textAccentColor),
-            child: pw.SvgImage(
-              svg: iconProvider.emojiPeopleIcon.readAsStringSync(),
-            ),
+            child: pw.SvgImage(svg: iconProvider.emojiPeopleIcon),
           ),
         ),
         pw.SizedBox(width: 5),
@@ -88,7 +87,7 @@ final class const ChristianLifePresenter({
     };
 
     final musicNoteSvgImage = pw.SvgImage(
-      svg: iconProvider.musicNoteIcon.readAsStringSync(),
+      svg: iconProvider.musicNoteIcon,
       colorFilter: PdfColors.black,
       width: 12,
       height: 12,

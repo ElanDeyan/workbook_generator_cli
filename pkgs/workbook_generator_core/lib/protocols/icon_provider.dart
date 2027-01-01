@@ -1,11 +1,9 @@
-import 'dart:io';
-
 abstract interface class IconProvider {
-  File get diamondIcon;
+  String get diamondIcon;
 
-  File get emojiPeopleIcon;
+  String get emojiPeopleIcon;
 
-  File get musicNoteIcon;
+  String get musicNoteIcon;
 
-  File get wheatIcon;
+  String get wheatIcon;
 }

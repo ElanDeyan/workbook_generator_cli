@@ -4,14 +4,13 @@ version: 1.0.0
 # repository: https://github.com/my_org/my_repo
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.14.0
 
 resolution: workspace
 
 # Add regular dependencies here.
 dependencies:
   dey_dev_utils: any
-  workbook_generator_core: any
 
 dev_dependencies:
   lints: ^6.0.0

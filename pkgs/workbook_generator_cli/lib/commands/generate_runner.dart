@@ -6,7 +6,22 @@ import 'package:dey_dev_utils/scope.dart';
 import 'package:shared_assets/shared_assets.dart';
 import 'package:workbook_generator_core/input/yaml/workbook_parser.dart';
 import 'package:workbook_generator_core/presentation/plain_text_generator.dart';
+import 'package:workbook_generator_core/protocols/icon_provider.dart';
 import 'package:workbook_generator_core/services/pdf_generator.dart';
+
+final class const _SharedAssetsIconProvider() implements IconProvider {
+  @override
+  String get diamondIcon => SharedAssets.diamondIconSvg;
+
+  @override
+  String get emojiPeopleIcon => SharedAssets.emojiPeopleIconSvg;
+
+  @override
+  String get musicNoteIcon => SharedAssets.musicNoteIconSvg;
+
+  @override
+  String get wheatIcon => SharedAssets.wheatIconSvg;
+}
 
 enum _GenerateFormat {
   pdf,
@@ -150,11 +165,10 @@ final class GenerateCommand() extends Command<void> {
 
         switch (formatOption) {
           case .pdf:
-            final sharedAssets = await SharedAssets.load();
             final bytes = await generatePdf(
               workbook: workbook,
-              iconProvider: sharedAssets,
-              fontFileBytes: sharedAssets.fontFileBytes,
+              iconProvider: const _SharedAssetsIconProvider(),
+              fontFileBytes: SharedAssets.fontFileBytes,
             );
 
             await outputFilePath.writeAsBytes(bytes);

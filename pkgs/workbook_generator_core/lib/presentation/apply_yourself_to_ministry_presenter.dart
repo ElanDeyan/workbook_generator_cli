@@ -1,9 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:workbook_generator_core/domain/meeting_week/ministry.dart';
 import 'package:workbook_generator_core/protocols/icon_provider.dart';
 import 'package:workbook_generator_core/protocols/pdf_presenter.dart';
-import 'package:workbook_generator_core/services/pdf_generator.dart';
 
 final class const ApplyYourselfToMinistryPresenter({
   required final ApplyYourselfToMinistry _applyYourselfToMinistry,
@@ -17,7 +18,7 @@ final class const ApplyYourselfToMinistryPresenter({
   @override
   pw.Widget toPdfWidget({
     required IconProvider iconProvider,
-    FontFileBytes? fontFileBytes,
+    Uint8List? fontFileBytes,
   }) {
     final sectionTitle = pw.Row(
       children: [
@@ -25,7 +26,7 @@ final class const ApplyYourselfToMinistryPresenter({
           dimension: 18,
           child: pw.DecoratedBox(
             decoration: pw.BoxDecoration(color: textAccentColor),
-            child: pw.SvgImage(svg: iconProvider.wheatIcon.readAsStringSync()),
+            child: pw.SvgImage(svg: iconProvider.wheatIcon),
           ),
         ),
         pw.SizedBox(width: 5),

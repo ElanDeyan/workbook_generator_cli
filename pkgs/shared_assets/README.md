@@ -14,6 +14,15 @@ and the Flutter guide for
 TODO: Put a short description of the package here that helps potential users
 know whether this package might be useful for them.
 
+## Asset generation
+
+The generated `lib/shared_assets.g.dart` file is ignored by Git. Run this
+command after changing a bundled font or SVG:
+
+```bash
+dart run tool/generate_shared_assets.dart
+```
+
 ## Features
 
 TODO: List what your package can do. Maybe include images, gifs, or videos.

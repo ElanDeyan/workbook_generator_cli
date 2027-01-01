@@ -1,9 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:workbook_generator_core/domain/meeting_week/treasures.dart';
 import 'package:workbook_generator_core/protocols/icon_provider.dart';
 import 'package:workbook_generator_core/protocols/pdf_presenter.dart';
-import 'package:workbook_generator_core/services/pdf_generator.dart';
 
 final class const TreasuresFromGodsWordPresenter({
   required final TreasuresFromGodsWord _treasures,
@@ -17,7 +18,7 @@ final class const TreasuresFromGodsWordPresenter({
   @override
   pw.Widget toPdfWidget({
     required IconProvider iconProvider,
-    FontFileBytes? fontFileBytes,
+    Uint8List? fontFileBytes,
   }) {
     final sectionTitle = pw.Row(
       children: [
@@ -25,9 +26,7 @@ final class const TreasuresFromGodsWordPresenter({
           dimension: 18,
           child: pw.DecoratedBox(
             decoration: pw.BoxDecoration(color: iconAccentColor),
-            child: pw.SvgImage(
-              svg: iconProvider.diamondIcon.readAsStringSync(),
-            ),
+            child: pw.SvgImage(svg: iconProvider.diamondIcon),
           ),
         ),
         pw.SizedBox(width: 5),
