@@ -126,6 +126,33 @@
     "treasures": {
       "type": "object",
       "properties": {
+        "speech": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "duration": {
+              "const": "10:00"
+            },
+            "speaker": {
+              "$ref": "#/$defs/personName"
+            },
+            "source_material": {
+              "$ref": "#/$defs/sourceMaterial"
+            },
+            "book_introduction_video": {
+              "$ref": "#/$defs/videoReference"
+            }
+          },
+          "required": [
+            "title",
+            "duration",
+            "speaker"
+          ],
+          "additionalProperties": false
+        },
         "spiritual_gems": {
           "type": "object",
           "properties": {
@@ -159,33 +186,6 @@
           ],
           "additionalProperties": false,
           "description": "Student Bible reading. S-38 describes this assignment as being given to a male student."
-        },
-        "speech": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string",
-              "minLength": 1
-            },
-            "duration": {
-              "const": "10:00"
-            },
-            "speaker": {
-              "$ref": "#/$defs/personName"
-            },
-            "source_material": {
-              "$ref": "#/$defs/sourceMaterial"
-            },
-            "book_introduction_video": {
-              "$ref": "#/$defs/videoReference"
-            }
-          },
-          "required": [
-            "title",
-            "duration",
-            "speaker"
-          ],
-          "additionalProperties": false
         }
       },
       "required": [
